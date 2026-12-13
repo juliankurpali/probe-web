@@ -1,0 +1,44 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding: 0.35rem 0;
+  z-index: 2;
+}
+
+.beat {
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  padding: 0.4rem 0.15rem;
+  min-height: 44px;
+}
+
+.beat[data-current="true"] {
+  border-bottom-color: var(--ink);
+}
+
+.dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.beat[data-done="true"] .dot {
+  background: var(--ink);
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  color: var(--graphite);
+  font-size: var(--step-16);
+}

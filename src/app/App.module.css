@@ -1,0 +1,33 @@
+.chrome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--graphite);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: var(--step-20);
+  font-weight: 700;
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border-bottom: 1px dashed var(--stale);
+}
+
+.main {
+  padding: 1rem;
+}

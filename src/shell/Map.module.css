@@ -1,0 +1,63 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 40rem;
+}
+
+.item {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--graphite);
+}
+
+.item[data-locked="true"] {
+  color: var(--graphite);
+}
+
+.item[data-current="true"] {
+  box-shadow: inset 4px 0 0 var(--ink);
+  padding-left: 0.75rem;
+}
+
+.item[data-complete="true"] .mark {
+  background: var(--ink);
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  min-width: 1.5rem;
+}
+
+.mark {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--step-24);
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 44px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.canDo,
+.lockNote {
+  margin: 0.25rem 0 0 2.25rem;
+  color: var(--graphite);
+  font-size: var(--step-16);
+}
