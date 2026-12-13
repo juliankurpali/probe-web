@@ -20,12 +20,12 @@
 
 .panel {
   position: relative;
-  max-width: 36rem;
+  max-width: 40rem;
   width: 100%;
-  padding: 1.25rem 1.4rem;
+  padding: 1.35rem 1.5rem;
   background: var(--paper);
   border: 1px solid color-mix(in srgb, var(--memory) 35%, transparent);
-  box-shadow: 0 0 40px color-mix(in srgb, #000 55%, transparent);
+  box-shadow: 0 12px 48px color-mix(in srgb, #000 45%, transparent);
 }
 
 .title {

@@ -10,6 +10,7 @@ import { buildTrace } from "../model/trace.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
+import { topicForScene } from "../topics/index.ts";
 import { SceneIntro } from "./SceneIntro.tsx";
 import { Playback } from "../viz/Playback.tsx";
 import { Stage } from "../viz/Stage.tsx";
@@ -55,12 +56,16 @@ export function SceneRunner() {
   const nextThread = program?.actions.find((a) => a.id === nextId)?.thread;
 
   const liveLabel = BEAT_LABELS[beat];
+  const topic = topicForScene(sceneId);
 
   return (
-    <section>
+  <section className={styles.run} data-track={topic.id}>
+    <header className={styles.head}>
+      <p className={styles.eyebrow}>{topic.title}</p>
       <h1 className={styles.title}>
         Scene {scene.order}: {scene.title}
       </h1>
+    </header>
       <BeatBar />
       <SceneIntro sceneId={sceneId} />
       {preview ? <p>This scene is locked. Experiment is a read-only preview.</p> : null}
@@ -107,6 +112,6 @@ export function SceneRunner() {
           <Playback nextThread={nextThread} />
         </div>
       </div>
-    </section>
+  </section>
   );
 }

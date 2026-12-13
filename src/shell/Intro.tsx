@@ -20,15 +20,17 @@ export function Intro({ asDialog = false }: { asDialog?: boolean }) {
         Probe
       </h1>
       <p>
-        You will see code fail, learn why, then fix it. The model shows what Java allows. It is a
-        model, not the JVM.
+        Probe is an interactive lab for runtime ideas you cannot read off the page. You watch a
+        model run, predict outcomes, then check fixes.
       </p>
       <p>
-        Eight scenes cover the Java Memory Model. Each scene has five beats: understand, visualize,
+        The first track is the Java Memory Model: eight scenes on races and visibility. The model
+        shows what Java allows; it is not the JVM. Each scene has five beats: understand, visualize,
         experiment, apply, and verify.
       </p>
       <p>
-        Progress stays on this device. Nothing is sent anywhere. You can export it from settings.
+        More tracks will share this map and stage. Progress stays on this device. You can export it
+        from settings.
       </p>
       <p>
         <button type="button" className={styles.enter} onClick={start}>

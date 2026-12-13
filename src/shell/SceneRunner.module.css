@@ -1,3 +1,30 @@
+.run {
+  --track-accent: var(--memory);
+}
+
+.run[data-track="runtime"] {
+  --track-accent: var(--thread-a);
+}
+
+.run[data-track="io"] {
+  --track-accent: var(--thread-b);
+}
+
+.head {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--track-accent) 35%, transparent);
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-code);
+  font-size: var(--step-16);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--track-accent);
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(16rem, 68ch) minmax(18rem, 1fr);
@@ -31,12 +58,13 @@
 }
 
 .title {
-  font-size: var(--step-20);
-  font-family: var(--font-code);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 0 0 0.5rem;
-  color: var(--memory);
+  font-size: var(--step-24);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  margin: 0;
+  color: var(--ink);
 }
 
 .stageCol {

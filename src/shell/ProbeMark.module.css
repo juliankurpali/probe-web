@@ -1,0 +1,23 @@
+.mark {
+  width: 2rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.cell {
+  fill: var(--paper);
+  stroke: var(--memory);
+  stroke-width: 1.2;
+}
+
+.a {
+  fill: none;
+  stroke: var(--thread-a);
+  stroke-width: 1.5;
+}
+
+.b {
+  fill: none;
+  stroke: var(--thread-b);
+  stroke-width: 1.5;
+}

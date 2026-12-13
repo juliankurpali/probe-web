@@ -1,20 +1,60 @@
 .wrap {
-  max-width: 44rem;
+  max-width: 52rem;
+}
+
+.hero {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--graphite) 40%, transparent);
+}
+
+.track {
+  --track-accent: var(--memory);
+  margin: 0 0 2rem;
+  padding: 0 0 0 0.85rem;
+  border-left: 3px solid var(--track-accent);
+}
+
+.track[data-track="runtime"] {
+  --track-accent: var(--thread-a);
+}
+
+.track[data-track="io"] {
+  --track-accent: var(--thread-b);
+}
+
+.trackHead {
+  margin: 0 0 0.75rem;
+}
+
+.trackHead h2 {
+  font-size: var(--step-24);
+  margin: 0 0 0.35rem;
+  font-family: var(--font-code);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--track-accent);
+}
+
+.trackHead p {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--step-16);
 }
 
 .list {
   list-style: none;
-  margin: 1.25rem 0 0;
+  margin: 0;
   padding: 0;
   position: relative;
 }
 
 .item {
   position: relative;
-  margin: 0 0 0.35rem;
-  padding: 0.7rem 0.85rem 0.7rem 1.1rem;
+  margin: 0 0 0.45rem;
+  padding: 0.75rem 0.9rem 0.75rem 1.15rem;
   border: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 92%, var(--chassis));
 }
 
 .spine {
@@ -33,18 +73,18 @@
 
 .item[data-locked="true"] {
   color: var(--graphite);
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 .item[data-current="true"] {
-  border-color: var(--memory);
-  box-shadow: 0 0 0 1px var(--memory), 0 0 18px var(--glow);
+  border-color: var(--track-accent);
+  box-shadow: 0 0 0 1px var(--track-accent), 0 0 18px var(--glow);
   animation: pulse 2.8s var(--ease-move) infinite;
 }
 
 .item[data-complete="true"] .mark {
-  background: var(--memory);
-  border-color: var(--memory);
+  background: var(--track-accent);
+  border-color: var(--track-accent);
   box-shadow: 0 0 8px var(--glow);
 }
 
@@ -58,7 +98,10 @@
   font-family: var(--font-code);
   font-variant-numeric: tabular-nums;
   min-width: 1.75rem;
-  color: var(--graphite);
+  padding: 0.15rem 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--graphite) 50%, transparent);
+  color: var(--ink);
+  font-size: var(--step-16);
 }
 
 .mark {
@@ -71,7 +114,8 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--step-24);
+  font-size: var(--step-20);
+  font-weight: 700;
   background: none;
   border: none;
   padding: 0;
@@ -82,7 +126,7 @@
 
 .canDo,
 .lockNote {
-  margin: 0.25rem 0 0 2.5rem;
+  margin: 0.35rem 0 0 3.25rem;
   color: var(--graphite);
   font-size: var(--step-16);
 }
@@ -90,7 +134,7 @@
 .sketch {
   display: block;
   height: 3px;
-  margin: 0.55rem 0 0 2.5rem;
+  margin: 0.55rem 0 0 3.25rem;
   background: color-mix(in srgb, var(--thread-a) 50%, var(--thread-b));
   transform-origin: left;
   transform: scaleX(0.25);
@@ -105,18 +149,79 @@
   background: var(--stale);
 }
 
-.item[data-sketch="03-volatile"] .sketch,
-.item[data-sketch="04-sync"] .sketch {
+.item[data-sketch="03-happens-before"] .sketch,
+.item[data-sketch="04-volatile"] .sketch,
+.item[data-sketch="05-synchronized"] .sketch {
   background: var(--hb);
+}
+
+.future {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed color-mix(in srgb, var(--graphite) 55%, transparent);
+}
+
+.future h2 {
+  font-size: var(--step-20);
+  margin: 0 0 0.35rem;
+}
+
+.futureNote {
+  margin: 0 0 1rem;
+  color: var(--graphite);
+  font-size: var(--step-16);
+}
+
+.plannedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (min-width: 720px) {
+  .plannedList {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.planned {
+  padding: 0.85rem 1rem;
+  border: 1px dashed color-mix(in srgb, var(--graphite) 55%, transparent);
+  background: color-mix(in srgb, var(--chassis) 65%, var(--paper));
+}
+
+.planned[data-track="runtime"] {
+  border-left: 3px solid var(--thread-a);
+}
+
+.planned[data-track="io"] {
+  border-left: 3px solid var(--thread-b);
+}
+
+.plannedTitle {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  font-family: var(--font-code);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: var(--step-16);
+}
+
+.planned p:last-child {
+  margin: 0;
+  font-size: var(--step-16);
+  color: var(--graphite);
 }
 
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 1px var(--memory), 0 0 10px var(--glow);
+    box-shadow: 0 0 0 1px var(--track-accent), 0 0 10px var(--glow);
   }
   50% {
-    box-shadow: 0 0 0 3px var(--memory), 0 0 22px var(--glow);
+    box-shadow: 0 0 0 3px var(--track-accent), 0 0 22px var(--glow);
   }
 }
 
@@ -142,5 +247,5 @@ html[data-motion="reduced"] .item:focus-within .sketch {
 }
 
 html[data-motion="reduced"] .item[data-current="true"] {
-  box-shadow: 0 0 0 2px var(--memory);
+  box-shadow: 0 0 0 2px var(--track-accent);
 }

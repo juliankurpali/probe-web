@@ -9,6 +9,8 @@ import { applyMotionAttr, systemPrefersReduced } from "../lib/reducedMotion.ts";
 import { applyThemeAttr } from "../lib/theme.ts";
 import { hasStoredProgress, loadProgress } from "../progress/persist.ts";
 import { useSession } from "../progress/store.ts";
+import { topicForScene } from "../topics/index.ts";
+import { ProbeMark } from "../shell/ProbeMark.tsx";
 import { parseHash, type Route } from "./routes.ts";
 import styles from "./App.module.css";
 
@@ -21,12 +23,14 @@ function bootRoute(): Route {
 
 export function App() {
   const screen = useSession((s) => s.screen);
+  const sceneId = useSession((s) => s.sceneId);
   const notice = useSession((s) => s.notice);
   const introOpen = useSession((s) => s.introOpen);
   const go = useSession((s) => s.go);
   const hydrate = useSession((s) => s.hydrate);
   const dismissNotice = useSession((s) => s.dismissNotice);
   const setHelp = useSession((s) => s.setHelp);
+  const activeTopic = screen === "scene" ? topicForScene(sceneId) : null;
 
   useEffect(() => {
     const loaded = loadProgress();
@@ -74,7 +78,17 @@ export function App() {
         Skip to content
       </a>
       <header className={styles.chrome}>
-        <p className={styles.brand}>Probe</p>
+        <div className={styles.brandRow}>
+          <button type="button" className={styles.brand} onClick={() => go({ screen: "map" })}>
+            <ProbeMark />
+            <span>Probe</span>
+          </button>
+          {activeTopic ? (
+            <p className={styles.track} data-track={activeTopic.id}>
+              {activeTopic.title}
+            </p>
+          ) : null}
+        </div>
         <nav className={styles.nav} aria-label="App">
           <button type="button" onClick={() => go({ screen: "map" })}>
             Open map

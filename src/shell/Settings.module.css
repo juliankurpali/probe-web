@@ -1,5 +1,8 @@
 .wrap {
   max-width: 40rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--graphite) 40%, transparent);
+  background: color-mix(in srgb, var(--paper) 90%, var(--chassis));
 }
 
 .seg {
