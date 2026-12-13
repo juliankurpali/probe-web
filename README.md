@@ -2,7 +2,13 @@
 
 A static web app that teaches the Java Memory Model through eight scenes. No backend. No accounts. Offline after first load.
 
-This repository is Phase 0: archive copies of the old SwiftUI content, an empty React shell that builds, and the project rules in `AGENTS.md`.
+Pilot scenes 1 (Lost update) and 2 (Visibility) are in this tree. Scenes 3–8 are not started.
+
+## Deploy
+
+Static Vite `dist`. No environment variables.
+
+On Render: New Blueprint, pick this GitHub repo. `render.yaml` runs `npm ci && npm run build`, publishes `dist`, and rewrites unknown paths to `index.html`.
 
 ## Archive
 

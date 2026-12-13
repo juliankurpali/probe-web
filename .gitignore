@@ -7,3 +7,7 @@ test-results/
 .vite/
 coverage/
 dist
+.env
+.env.*
+.superdesign/
+
