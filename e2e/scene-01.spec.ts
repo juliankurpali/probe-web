@@ -45,7 +45,7 @@ test.describe("scene 1 path", () => {
     await page.getByRole("button", { name: "Apply" }).click();
     await page.getByRole("button", { name: "Check my fix" }).click();
     await expect(page.getByText(/Failed/)).toBeVisible();
-    await page.getByLabel("Field").selectOption("atomic");
+    await page.getByLabel("Access for t1 reads count").selectOption("atomic");
     await page.getByRole("button", { name: "Check my fix" }).click();
     await expect(page.getByText(/^Passed/)).toBeVisible();
     await axeOk(page);
@@ -61,7 +61,7 @@ test.describe("scene 1 path", () => {
     await expect(page.getByRole("heading", { name: "Experiment" })).toBeVisible();
     await page.keyboard.press("Shift+ArrowRight");
     await expect(page.getByRole("heading", { name: "Apply" })).toBeVisible();
-    await page.getByLabel("Field").selectOption("atomic");
+    await page.getByLabel("Access for t1 reads count").selectOption("atomic");
     await page.getByRole("button", { name: "Check my fix" }).press("Enter");
     await expect(page.getByText(/^Passed/)).toBeVisible();
     await page.keyboard.press("Shift+ArrowRight");

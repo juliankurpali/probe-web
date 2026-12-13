@@ -82,6 +82,8 @@ function patchScene(
   };
 }
 
+export { beatState } from "./schema.ts";
+
 export function isUnlocked(progress: StoredProgress, id: SceneId): boolean {
   if (id === "01-lost-update") return true;
   const i = SCENE_IDS.indexOf(id);

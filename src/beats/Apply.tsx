@@ -1,13 +1,13 @@
-import { useState } from "react";
-import {
-  javaPreview,
-  runChecker,
-  type ApplyEdits,
-  type CheckResult,
-} from "../apply/check.ts";
+import { useMemo, useState } from "react";
+import { Checker } from "../apply/Checker.tsx";
+import { JavaPreview } from "../apply/JavaPreview.tsx";
+import { ProgramEditor } from "../apply/ProgramEditor.tsx";
+import { runChecker, type CheckResult } from "../apply/check.ts";
+import { editsFromRows, initialRows } from "../apply/rows.ts";
 import type { SceneDef } from "../content/catalog.ts";
 import { copyForBeat } from "../content/markdown.ts";
-import { useSession } from "../progress/store.ts";
+import { beatState, useSession } from "../progress/store.ts";
+import type { SceneId } from "../scenes/index.ts";
 
 export function Apply({ scene }: { scene: SceneDef }) {
   const failCount = useSession((s) => s.failCount);
@@ -16,21 +16,20 @@ export function Apply({ scene }: { scene: SceneDef }) {
   const markApplyPassed = useSession((s) => s.markApplyPassed);
   const finishBeat = useSession((s) => s.finishBeat);
   const setStageView = useSession((s) => s.setStageView);
-  const [edits, setEdits] = useState<ApplyEdits>({ field: "plain", synchronized: false });
+  const progress = useSession((s) => s.progress);
+  const start = scene.programs[scene.meta.apply.start];
+  const [rows, setRows] = useState(() => (start ? initialRows(start) : []));
   const [result, setResult] = useState<CheckResult | null>(null);
-  const allowed = new Set(scene.meta.apply.allowedEdits);
-  const preview = javaPreview(scene, edits);
+  const allowed = useMemo(() => new Set(scene.meta.apply.allowedEdits), [scene]);
+  const edits = start ? editsFromRows(rows, start, allowed) : { field: "plain" as const, synchronized: false };
+  const skippedExperiment = beatState(progress, scene.meta.id as SceneId, "experiment") === null;
 
   const check = () => {
     const r = runChecker(scene, edits);
     setResult(r);
     if (r.kind === "failed") {
       bumpFailCount();
-      setStageView(
-        r.programId,
-        r.counterexample || scene.meta.failOutcome,
-        true,
-      );
+      setStageView(r.programId, r.counterexample || scene.meta.failOutcome, true);
     } else {
       resetFailCount();
       markApplyPassed();
@@ -42,77 +41,24 @@ export function Apply({ scene }: { scene: SceneDef }) {
   return (
     <div>
       <h2>Apply</h2>
+      {skippedExperiment ? (
+        <p>You can start here. Experiment shows the failure in detail if you want it first.</p>
+      ) : null}
       {copyForBeat(scene.copy, "apply")
         .split("\n\n")
         .map((p) => (
           <p key={p.slice(0, 32)}>{p}</p>
         ))}
-      <fieldset>
-        <legend>Edits</legend>
-        <p>
-          <label>
-            Field{" "}
-            <select
-              value={edits.field}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === "plain" || v === "volatile" || v === "atomic") {
-                  setEdits((s) => ({ ...s, field: v }));
-                }
-              }}
-            >
-              <option value="plain">plain</option>
-              {allowed.has("volatile") ? <option value="volatile">volatile</option> : null}
-              {allowed.has("atomic") ? <option value="atomic">atomic</option> : null}
-            </select>
-          </label>
-        </p>
-        {allowed.has("synchronized") ? (
-          <p>
-            <label>
-              <input
-                type="checkbox"
-                checked={edits.synchronized}
-                onChange={(e) => setEdits((s) => ({ ...s, synchronized: e.target.checked }))}
-              />{" "}
-              synchronized
-            </label>
-          </p>
-        ) : null}
-      </fieldset>
-      <pre>
-        <code>{preview}</code>
-      </pre>
-      <button type="button" onClick={check}>
-        Check my fix
-      </button>
-      {result ? <ResultPanel result={result} /> : null}
+      {start ? (
+        <ProgramEditor program={start} rows={rows} allowed={allowed} onChange={setRows} />
+      ) : (
+        <p>This scene has no start program.</p>
+      )}
+      <JavaPreview scene={scene} edits={edits} />
+      <Checker result={result} program={scene.programs[result?.programId ?? ""]} onCheck={check} />
       {failCount >= 2
         ? scene.meta.apply.hints.map((h) => <p key={h.trigger}>{h.text}</p>)
         : null}
     </div>
-  );
-}
-
-function ResultPanel({ result }: { result: CheckResult }) {
-  if (result.kind === "passed") {
-    return (
-      <p>
-        Passed. Fix: {result.fixId}
-        {result.minimal ? ". This is a minimal fix." : ". This is an acceptable fix."}
-      </p>
-    );
-  }
-  if (result.kind === "passed-overlocked") {
-    return (
-      <p>
-        Passed, over-locked. The tighter fix is {result.tighter}. {result.why}
-      </p>
-    );
-  }
-  return (
-    <p>
-      Failed. Counterexample {result.counterexample}. {result.reason}
-    </p>
   );
 }

@@ -1,0 +1,16 @@
+.table {
+  width: 100%;
+  margin: 0.75rem 0;
+  font-size: var(--step-16);
+}
+
+.table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--graphite);
+}

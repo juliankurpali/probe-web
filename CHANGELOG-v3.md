@@ -31,6 +31,10 @@ Branch `redesign/illustrated-v3`. No edits to `src/model` or litmus tests.
 - Scene 1 and 2 copy name the failing runs the enumerator already allows.
 - Lane phrases show snapshot values after the action has run.
 
+## Apply row editor
+
+Program rows are a table. Each field action has Access (plain / volatile / atomic) and a lock toggle. The Java preview and checker still map to existing programs. Failed checks show the counterexample trace.
+
 ## Step 6
 
 - e2e for intro, arrows, Home/End. axe 0 on the intro path.
