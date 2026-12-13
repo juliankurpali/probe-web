@@ -49,17 +49,21 @@ for (const file of files) {
   if (basename(file) === "check-no-network.ts") continue;
   // Vendor chunks contain React internals and xmlns strings; app code is in src/.
   if (file.includes(`${join("dist", "assets")}`)) continue;
+  // Citation hrefs in story files. The app never fetches them.
+  const skipHosts = basename(file) === "story.ts";
   const text = readFileSync(file, "utf8");
   for (const token of FORBIDDEN) {
     if (text.includes(token)) {
       failures.push(`${file}: contains ${token}`);
     }
   }
-  for (const match of text.matchAll(hostPattern)) {
-    const host = (match[1]?.split(":")[0] ?? "").toLowerCase();
-    if (!host) continue;
-    if (ALLOWED_HOSTS.includes(host) || NAMESPACE_HOSTS.has(host)) continue;
-    failures.push(`${file}: disallowed host ${host}`);
+  if (!skipHosts) {
+    for (const match of text.matchAll(hostPattern)) {
+      const host = (match[1]?.split(":")[0] ?? "").toLowerCase();
+      if (!host) continue;
+      if (ALLOWED_HOSTS.includes(host) || NAMESPACE_HOSTS.has(host)) continue;
+      failures.push(`${file}: disallowed host ${host}`);
+    }
   }
 }
 

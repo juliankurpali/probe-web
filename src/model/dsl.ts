@@ -1,7 +1,7 @@
 import type { Access, Action, Operand, Program } from "./types.ts";
 
 export interface ThreadDsl {
-  inc(target: string): void;
+  inc(target: string, access?: Access): void;
   publish(target: string, value: Operand): void;
   publishVolatile(target: string, value: Operand): void;
   read(target: string, into: string, access?: Access): void;
@@ -36,10 +36,10 @@ class ThreadBuilder implements ThreadDsl {
     return name;
   }
 
-  inc(target: string): void {
+  inc(target: string, access: Access = "plain"): void {
     const into = this.autoReg();
-    this.read(target, into, "plain");
-    this.write(target, { reg: into, add: 1 }, "plain");
+    this.read(target, into, access);
+    this.write(target, { reg: into, add: 1 }, access);
   }
 
   publish(target: string, value: Operand): void {

@@ -24,6 +24,11 @@ export interface SessionState {
   persistable: boolean;
   progress: StoredProgress;
   applyDraft: string;
+  maxStep: number;
+  failCount: number;
+  stageProgramId: string;
+  stageOutcome: string;
+  showPo: boolean;
 }
 
 interface SessionActions {
@@ -44,6 +49,15 @@ interface SessionActions {
   resetProgress: () => void;
   dismissNotice: () => void;
   setApplyDraft: (value: string) => void;
+  setMaxStep: (n: number) => void;
+  savePrediction: (id: string, choice: string[], correct: boolean) => void;
+  markApplyPassed: () => void;
+  bumpFailCount: () => void;
+  resetFailCount: () => void;
+  markBreakIt: () => void;
+  setSelfAssessment: (value: "matched" | "partly" | "missed") => void;
+  setStageView: (programId: string, outcome: string, showPo?: boolean) => void;
+  advancePlay: () => void;
 }
 
 function persist(progress: StoredProgress, persistable: boolean): StoredProgress {
@@ -84,7 +98,12 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
   notice: null,
   persistable: true,
   progress: defaultProgress(),
-  applyDraft: "",
+  applyDraft: '{"field":"plain","synchronized":false}',
+  maxStep: 0,
+  failCount: 0,
+  stageProgramId: "broken",
+  stageOutcome: "",
+  showPo: true,
 
   hydrate: (progress, notice, persistable) => {
     applyThemeAttr(progress.settings.theme);
@@ -107,6 +126,8 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
         beat: route.beat,
         step: 0,
         playing: false,
+        stageProgramId: "broken",
+        showPo: true,
         progress: persist(next, persistable),
       });
       return;
@@ -124,20 +145,27 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
 
   togglePlay: () => set((s) => ({ playing: !s.playing })),
   stepBy: (delta) =>
-    set((s) => ({ step: Math.max(0, s.step + delta), playing: false })),
+    set((s) => ({
+      step: Math.min(s.maxStep, Math.max(0, s.step + delta)),
+      playing: false,
+    })),
+  advancePlay: () =>
+    set((s) => {
+      if (s.step >= s.maxStep) return { playing: false };
+      return { step: s.step + 1 };
+    }),
   resetStage: () => set({ step: 0, playing: false }),
-  skipToEnd: () => set({ playing: false }),
+  skipToEnd: () => set((s) => ({ playing: false, step: s.maxStep })),
 
   finishBeat: () => {
     const { sceneId, beat, persistable, progress } = get();
     const next = patchScene(progress, sceneId, (s) => {
       const beats = { ...s.beats, [beat]: "done" as const };
-      const applyPassed = beat === "apply" ? true : s.applyPassed;
       const completedAt =
-        applyPassed && BEATS.every((b) => beats[b] === "done")
+        s.applyPassed && BEATS.every((b) => beats[b] === "done")
           ? (s.completedAt ?? new Date().toISOString())
           : s.completedAt;
-      return { ...s, beats, applyPassed, completedAt };
+      return { ...s, beats, completedAt };
     });
     set({ progress: persist(next, persistable) });
   },
@@ -163,4 +191,54 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
   },
   dismissNotice: () => set({ notice: null }),
   setApplyDraft: (applyDraft) => set({ applyDraft }),
+  setMaxStep: (maxStep) => set({ maxStep }),
+  savePrediction: (id, choice, correct) => {
+    const { sceneId, persistable, progress } = get();
+    const next = patchScene(progress, sceneId, (s) => ({
+      ...s,
+      predictions: [
+        ...s.predictions.filter((p) => p.id !== id),
+        { id, choice, correct, at: new Date().toISOString() },
+      ],
+    }));
+    set({ progress: persist(next, persistable) });
+  },
+  markApplyPassed: () => {
+    const { sceneId, persistable, progress } = get();
+    const next = patchScene(progress, sceneId, (s) => ({
+      ...s,
+      applyPassed: true,
+      applyAttempts: s.applyAttempts + 1,
+    }));
+    set({ progress: persist(next, persistable) });
+  },
+  bumpFailCount: () => {
+    const { sceneId, persistable, progress, failCount } = get();
+    const next = patchScene(progress, sceneId, (s) => ({
+      ...s,
+      applyAttempts: s.applyAttempts + 1,
+    }));
+    set({ failCount: failCount + 1, progress: persist(next, persistable) });
+  },
+  resetFailCount: () => set({ failCount: 0 }),
+  markBreakIt: () => {
+    const { sceneId, persistable, progress } = get();
+    const next = patchScene(progress, sceneId, (s) => ({ ...s, breakItPassed: true }));
+    set({ progress: persist(next, persistable) });
+  },
+  setSelfAssessment: (value) => {
+    const { sceneId, persistable, progress } = get();
+    const next = patchScene(progress, sceneId, (s) => {
+      const mastered = s.breakItPassed && value === "matched";
+      return {
+        ...s,
+        selfAssessment: value,
+        completedAt: mastered ? (s.completedAt ?? new Date().toISOString()) : s.completedAt,
+      };
+    });
+    set({ progress: persist(next, persistable) });
+  },
+  setStageView: (stageProgramId, stageOutcome, showPo = true) =>
+    set({ stageProgramId, stageOutcome, showPo, step: 0, playing: false }),
 }));
+
