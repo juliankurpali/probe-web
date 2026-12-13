@@ -16,8 +16,9 @@
 }
 
 .item[data-current="true"] {
-  box-shadow: inset 4px 0 0 var(--ink);
+  box-shadow: inset 6px 0 0 var(--ink);
   padding-left: 0.75rem;
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
 }
 
 .item[data-complete="true"] .mark {

@@ -1,6 +1,7 @@
 :root {
   --paper: #f2f4f5;
   --ink: #15191d;
+  /* Spec §3.3 listed #6B7680. #4e5963 is the AA body-on-paper graphite (4.5:1). */
   --graphite: #4e5963;
   --thread-a: #2b5fd9;
   --thread-b: #c9742a;

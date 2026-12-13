@@ -87,9 +87,9 @@ function pickProgram(scene: SceneDef, on: Record<string, boolean>, atomic: boole
 
 function unionOutcomes(scene: SceneDef, allowed: string[], broken: Set<string>): string[] {
   const all = new Set([...allowed, ...broken]);
-  if (scene.meta.id === "01-lost-update") {
-    all.add("count=1");
-    all.add("count=2");
+  for (const exp of scene.meta.expected) {
+    for (const o of exp.mustContain) all.add(o);
+    for (const o of exp.mustExclude) all.add(o);
   }
   return [...all].sort();
 }

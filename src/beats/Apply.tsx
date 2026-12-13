@@ -20,14 +20,17 @@ export function Apply({ scene }: { scene: SceneDef }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const allowed = new Set(scene.meta.apply.allowedEdits);
   const preview = javaPreview(scene, edits);
-  const start = scene.programs[scene.meta.apply.start];
 
   const check = () => {
     const r = runChecker(scene, edits);
     setResult(r);
     if (r.kind === "failed") {
       bumpFailCount();
-      setStageView(r.programId, r.counterexample || "count=1", true);
+      setStageView(
+        r.programId,
+        r.counterexample || scene.meta.apply.accept.mustExclude[0] || "",
+        true,
+      );
     } else {
       resetFailCount();
       markApplyPassed();
@@ -46,14 +49,6 @@ export function Apply({ scene }: { scene: SceneDef }) {
         ))}
       <fieldset>
         <legend>Edits</legend>
-        {start
-          ? start.actions.map((a) => (
-              <p key={a.id}>
-                {a.thread}: {a.kind}
-                {a.kind === "read" || a.kind === "write" || a.kind === "cas" ? ` ${a.target}` : ""}
-              </p>
-            ))
-          : null}
         <p>
           <label>
             Field{" "}

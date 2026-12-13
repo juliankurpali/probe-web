@@ -102,7 +102,7 @@ test.describe("scene 1 path", () => {
       await page.getByRole("button", { name: "Step", exact: true }).click();
     }
     await page.screenshot({
-      path: "/Users/juliankurpali/Library/Application Support/Cursor/AgentStores/cursor_agent_stores/bc-c33946b9-23d8-4526-8e47-aeb3fba4770d/files/media/probe-web-scene1.png",
+      path: "test-results/probe-web-scene1.png",
       fullPage: true,
     });
   });

@@ -13,7 +13,9 @@ export function Experiment({ scene }: { scene: SceneDef }) {
   const playing = useSession((s) => s.playing);
   const setStageView = useSession((s) => s.setStageView);
   const program = scene.programs[scene.meta.brokenProgram]!;
-  const defaultOutcome = scene.meta.id === "01-lost-update" ? "count=1" : "r1=1,r2=0";
+  const defaultOutcome =
+    scene.meta.apply.accept.mustExclude[0] ??
+    scene.meta.verify.breakIt.target;
   const [outcome, setOutcome] = useState(defaultOutcome);
   const [note, setNote] = useState<string | null>(null);
   const witness = witnessFor(program, outcome) ?? anyWitness(program);
@@ -87,12 +89,12 @@ export function Experiment({ scene }: { scene: SceneDef }) {
 
 function mapPrompt(scene: SceneDef, prompt: string): string {
   const lower = prompt.toLowerCase();
-  if (scene.meta.id === "01-lost-update") {
-    if (lower.includes("is 1")) return "count=1";
-    if (lower.includes("is 2")) return "count=2";
+  const broken = scene.meta.expected.find((e) => e.program === scene.meta.brokenProgram);
+  const listed = [...(broken?.mustContain ?? []), ...(broken?.mustExclude ?? [])];
+  const hit = listed.find((o) => lower.includes(o.split("=").pop() ?? "\0"));
+  if (hit) return hit;
+  if (lower.includes("true") || lower.includes("false")) {
+    return scene.meta.verify.breakIt.target;
   }
-  if (lower.includes("true") || lower.includes("false") || lower.includes("1 and then 0")) {
-    return "r1=1,r2=0";
-  }
-  return scene.meta.id === "01-lost-update" ? "count=1" : "r1=0,r2=0";
+  return scene.meta.apply.accept.mustExclude[0] ?? listed[0] ?? "";
 }

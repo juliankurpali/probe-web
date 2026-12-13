@@ -13,7 +13,10 @@ export function Understand({ scene }: { scene: SceneDef }) {
   const pred = scene.meta.predictions.find((p) => p.beat === "understand");
   const [choice, setChoice] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const failOutcome = scene.meta.id === "01-lost-update" ? "count=1" : "r1=0,r2=0";
+  const failOutcome =
+    scene.meta.apply.accept.mustExclude[0] ??
+    scene.meta.expected.find((e) => e.program === scene.meta.brokenProgram)?.mustContain[0] ??
+    "";
   const copy = copyForBeat(scene.copy, "understand");
   const picked = pred?.candidates.find((c) => c.outcome === choice);
   const reveal = saved && step > 0;
@@ -40,6 +43,9 @@ export function Understand({ scene }: { scene: SceneDef }) {
           {s.read ? <a href={s.url}>{s.label}</a> : <span>TODO unread source: {s.label}</span>}
         </p>
       ))}
+      <p>
+        What this model covers: {scene.meta.modelCovers} What it does not: {scene.meta.modelDoesNot}
+      </p>
       {scene.meta.id === "02-visibility" ? <JitPanel /> : null}
       {pred ? (
         <fieldset>

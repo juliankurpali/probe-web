@@ -17,8 +17,15 @@
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
   margin-left: auto;
+}
+
+.nav button {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  padding: 0.4rem 0.5rem;
 }
 
 .notice {

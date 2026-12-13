@@ -6,7 +6,6 @@ import { Understand } from "../beats/Understand.tsx";
 import { Verify } from "../beats/Verify.tsx";
 import { Visualize } from "../beats/Visualize.tsx";
 import { sceneDef } from "../content/catalog.ts";
-import { copyForBeat } from "../content/markdown.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
@@ -49,7 +48,7 @@ export function SceneRunner() {
     return () => window.clearInterval(id);
   }, [playing, advancePlay]);
 
-  const liveCopy = def ? copyForBeat(def.copy, beat) : "";
+  const liveLabel = BEAT_LABELS[beat];
 
   return (
     <section>
@@ -62,7 +61,7 @@ export function SceneRunner() {
       <div className={styles.layout}>
         <div>
           <div className={styles.live} aria-live="polite">
-            {liveCopy ? <p>{liveCopy.split("\n\n")[0]}</p> : <p>{BEAT_LABELS[beat]}.</p>}
+            <p>{liveLabel}.</p>
           </div>
           {def && beat === "understand" ? <Understand scene={def} /> : null}
           {def && beat === "visualize" ? <Visualize scene={def} /> : null}
@@ -84,7 +83,7 @@ export function SceneRunner() {
             </button>
           </div>
         </div>
-        <div>
+        <div className={styles.stageCol}>
           {program && witness ? (
             <Stage program={program} witness={witness} step={step} showPo={showPo} />
           ) : (

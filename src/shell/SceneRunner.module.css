@@ -41,6 +41,7 @@
     grid-template-columns: 1fr;
   }
 
+  .stageCol,
   .stage {
     order: -1;
   }

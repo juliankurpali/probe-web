@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { buildHappensBefore, programOrderEdges } from "../model/happensBefore.ts";
-import { buildTrace } from "../model/trace.ts";
-import type { Program, Witness } from "../model/types.ts";
+import { buildTrace, type Snapshot } from "../model/trace.ts";
+import type { Action, Program, Witness } from "../model/types.ts";
 import { snapshotDescription, staleOnSnapshot } from "./stale.ts";
 import styles from "./Stage.module.css";
 
@@ -45,12 +45,7 @@ export function Stage({
           Memory
         </button>
       </div>
-      <div
-        className={styles.stage}
-        role="img"
-        aria-label={desc}
-        data-stale={stale.length > 0}
-      >
+      <div className={styles.stage} role="img" aria-label={desc} data-stale={stale.length > 0}>
         <div className={styles.grid} data-tab={tab}>
           <Lane
             program={program}
@@ -59,6 +54,7 @@ export function Stage({
             done={done}
             po={po}
             pane="a"
+            snap={snap}
           />
           {b ? (
             <Lane
@@ -68,6 +64,7 @@ export function Stage({
               done={done}
               po={po}
               pane="b"
+              snap={snap}
             />
           ) : (
             <div className={`${styles.lane} pane-b`}>
@@ -78,6 +75,9 @@ export function Stage({
             <p>Memory</p>
             {Object.entries(snap?.memory ?? {}).map(([k, v]) => (
               <div key={k} className={styles.cell} data-stale={stale.includes(k)}>
+                {stale.includes(k) ? (
+                  <span className={styles.mark} aria-hidden="true" />
+                ) : null}
                 {k} = {v}
                 {stale.includes(k) ? " (stale read)" : ""}
               </div>
@@ -103,6 +103,7 @@ function Lane({
   done,
   po,
   pane,
+  snap,
 }: {
   program: Program;
   thread: string;
@@ -110,6 +111,7 @@ function Lane({
   done: Set<string>;
   po: { from: string; to: string }[];
   pane: string;
+  snap: Snapshot | undefined;
 }) {
   const actions = program.actions.filter((a) => a.thread === thread);
   return (
@@ -122,10 +124,32 @@ function Lane({
           data-current={action.id === currentId}
           data-done={done.has(action.id) && action.id !== currentId}
         >
-          {action.kind}
+          {label(action, snap)}
           {po.some((e) => e.from === action.id) ? <div className={styles.po}>program order ↓</div> : null}
         </div>
       ))}
     </div>
   );
+}
+
+function label(action: Action, snap: Snapshot | undefined): string {
+  const seen = snap?.observed[action.id];
+  switch (action.kind) {
+    case "read":
+      return seen === undefined ? `read ${action.target}` : `read ${action.target} = ${seen}`;
+    case "write":
+      return `write ${action.target}`;
+    case "cas":
+      return `atomic ${action.target}`;
+    case "print":
+      return `print ${action.label}`;
+    case "lock":
+      return `lock ${action.monitor}`;
+    case "unlock":
+      return `unlock ${action.monitor}`;
+    case "start":
+      return `start ${action.child}`;
+    case "join":
+      return `join ${action.child}`;
+  }
 }
