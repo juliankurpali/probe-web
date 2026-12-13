@@ -31,11 +31,11 @@ export function BeatBar() {
           Previous page
         </button>
         {beat === "verify" ? (
-          <button type="button" className={styles.next} onClick={finishBeat}>
+          <button type="button" className="primary" onClick={finishBeat}>
             Finish scene
           </button>
         ) : (
-          <button type="button" className={styles.next} onClick={() => shiftBeat(1)}>
+          <button type="button" className="primary" onClick={() => shiftBeat(1)}>
             Next page
           </button>
         )}

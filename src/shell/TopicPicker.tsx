@@ -8,7 +8,7 @@ export function TopicPicker() {
   return (
     <section className={styles.wrap}>
       <h1>Topics</h1>
-      <p className={styles.lead}>Pick a track. Each track has a short intro, then its scenes.</p>
+      <p className={styles.lead}>Open a topic. You get a short setup, then the lessons that are actually built.</p>
       <ul className={styles.list}>
         {activeTopics().map((topic) => (
           <li key={topic.id}>
@@ -19,6 +19,7 @@ export function TopicPicker() {
               onClick={() => go({ screen: "topic", topicId: topic.id, page: 0 })}
             >
               <span className={styles.name}>{topic.title}</span>
+              <span className={styles.blurb}>{topic.summary}</span>
             </button>
           </li>
         ))}

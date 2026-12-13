@@ -48,6 +48,7 @@ export function Experiment({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Experiment</h2>
+      <p>Pick a target, then press the thread that the caption says is next.</p>
       <div className={panelStyles.prose}>
         {copyForBeat(scene.copy, "experiment")
           .split("\n\n")

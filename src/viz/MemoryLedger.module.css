@@ -61,7 +61,7 @@
 
 .num {
   font-family: var(--font-code);
-  font-size: var(--step-32);
+  font-size: var(--step-44);
   font-weight: 700;
   line-height: 1;
   color: var(--memory);

@@ -18,12 +18,18 @@
 }
 
 .pageLabel {
-  margin: 0.25rem 0 0;
-  font-family: var(--font-code);
+  margin: 0.35rem 0 0;
   font-size: var(--step-16);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--memory);
+  color: var(--graphite);
+}
+
+.goal {
+  margin: 0.35rem 0 0;
+  font-size: var(--step-20);
+  font-weight: 700;
+  max-width: 40rem;
 }
 
 .layout {

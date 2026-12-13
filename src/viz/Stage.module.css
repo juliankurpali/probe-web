@@ -4,7 +4,7 @@
 
 .stage {
   position: relative;
-  min-height: 70vh;
+  min-height: 16rem;
   padding: 0;
   color: var(--ink);
   background: var(--paper);
@@ -88,6 +88,15 @@ html[data-theme="light"] .stage {
 }
 .lh {
   background: var(--hb);
+}
+
+.caption {
+  margin: 0;
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+  font-size: var(--step-18);
+  line-height: 1.45;
+  max-width: none;
 }
 
 .bench {

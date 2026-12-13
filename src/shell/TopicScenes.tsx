@@ -1,7 +1,7 @@
 import { sceneProgressOf } from "../progress/schema.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import type { SceneId } from "../scenes/index.ts";
-import { scenesForTopic, topicById } from "../topics/index.ts";
+import { playableScenesForTopic, scenesForTopic, topicById } from "../topics/index.ts";
 import styles from "./TopicScenes.module.css";
 
 export function TopicScenes() {
@@ -9,7 +9,8 @@ export function TopicScenes() {
   const topicId = useSession((s) => s.topicId);
   const go = useSession((s) => s.go);
   const topic = topicById(topicId);
-  const scenes = scenesForTopic(topic);
+  const scenes = playableScenesForTopic(topic);
+  const later = scenesForTopic(topic).length - scenes.length;
 
   const nextId = scenes.find(
     (sc) => isUnlocked(progress, sc.id) && !sceneProgressOf(progress, sc.id).applyPassed,
@@ -30,6 +31,11 @@ export function TopicScenes() {
       </button>
       <h1>{topic.title}</h1>
       <p className={styles.lead}>{topic.summary}</p>
+      {later > 0 ? (
+        <p className={styles.lead}>
+          {later} more {later === 1 ? "scene is" : "scenes are"} sketched and not playable yet.
+        </p>
+      ) : null}
       <ol className={styles.list}>
         {scenes.map((scene, sceneIndex) => {
           const locked = !isUnlocked(progress, scene.id);

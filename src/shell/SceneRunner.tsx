@@ -10,6 +10,7 @@ import { buildTrace } from "../model/trace.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
+import { lessonGoal } from "../beats/lessonGoals.ts";
 import { topicForScene } from "../topics/index.ts";
 import { Playback } from "../viz/Playback.tsx";
 import { Stage } from "../viz/Stage.tsx";
@@ -99,6 +100,7 @@ export function SceneRunner() {
           {scene.title}
         </h1>
         <p className={styles.pageLabel}>{BEAT_LABELS[beat]}</p>
+        {lessonGoal(sceneId, beat) ? <p className={styles.goal}>{lessonGoal(sceneId, beat)}</p> : null}
       </header>
 
       <div className={styles.layout} data-stage-first={stageFirst}>

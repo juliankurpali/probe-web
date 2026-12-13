@@ -1,7 +1,7 @@
 .wrap {
-  max-width: 28rem;
+  max-width: 36rem;
   margin: 0 auto;
-  padding: 1rem 0 2rem;
+  padding: 2rem 0 3rem;
 }
 
 .lead {
@@ -38,6 +38,15 @@
 }
 
 .name {
-  font-family: var(--font-code);
-  letter-spacing: 0.03em;
+  display: block;
+  font-size: var(--step-24);
+}
+
+.blurb {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: var(--step-16);
+  font-weight: 400;
+  color: var(--graphite);
+  line-height: 1.4;
 }

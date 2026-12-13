@@ -48,6 +48,7 @@ export function Apply({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Apply</h2>
+      <p>Change the program, then check it. A pass means the bad ending is gone and a good ending remains.</p>
       {skippedExperiment ? (
         <p>You can start here. Experiment shows the failure in detail if you want it first.</p>
       ) : null}

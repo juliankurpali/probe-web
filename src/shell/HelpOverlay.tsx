@@ -5,7 +5,7 @@ const ROWS: { key: string; action: string }[] = [
   { key: "Space", action: "Play or pause the stage" },
   { key: "Right arrow", action: "Step forward one action" },
   { key: "Left arrow", action: "Step back one action" },
-  { key: "Shift + Right or Left", action: "Next or previous beat" },
+  { key: "Shift + Right or Left", action: "Next or previous page" },
   { key: "R", action: "Reset the stage to step 0" },
   { key: "S", action: "Skip the current animation to its final snapshot" },
   { key: "Home", action: "Reset the stage to step 0" },
@@ -13,7 +13,7 @@ const ROWS: { key: string; action: string }[] = [
   { key: "Enter", action: "Activate the focused control" },
   { key: "Escape", action: "Close an overlay" },
   { key: "?", action: "Open this help overlay" },
-  { key: "1 to 9", action: "On the map, open scene N if it is unlocked" },
+  { key: "1 to 9", action: "On a scene list, open lesson N if it is unlocked" },
 ];
 
 export function HelpOverlay() {

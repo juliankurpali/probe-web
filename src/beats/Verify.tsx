@@ -43,6 +43,7 @@ export function Verify({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Verify</h2>
+      <p>Two checks. First, which endings are still allowed. Then, put the bug back on purpose.</p>
       <div className={panelStyles.prose}>
         {copyForBeat(scene.copy, "verify")
           .split("\n\n")

@@ -1,5 +1,5 @@
 import { parseHash } from "../app/routes.ts";
-import { scenesForTopic, topicById } from "../topics/index.ts";
+import { playableScenesForTopic, topicById } from "../topics/index.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 
 function typing(target: EventTarget | null): boolean {
@@ -92,7 +92,7 @@ export function onProbeKey(event: KeyboardEvent): void {
 
   const topicId = route?.screen === "topic-scenes" ? route.topicId : session.topicId;
   const topic = topicById(topicId);
-  const scenes = scenesForTopic(topic);
+  const scenes = playableScenesForTopic(topic);
   const scene = scenes[Number(event.key) - 1];
   if (!scene) return;
 

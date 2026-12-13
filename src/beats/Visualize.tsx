@@ -2,104 +2,140 @@ import { useEffect, useMemo, useState } from "react";
 import type { SceneDef } from "../content/catalog.ts";
 import { copyForBeat } from "../content/markdown.ts";
 import { enumerateOutcomes, outcomeList } from "../model/enumerate.ts";
-import { RULES } from "../model/rules.ts";
-import { anyWitness } from "../model/witness.ts";
+import { anyWitness, witnessFor } from "../model/witness.ts";
 import { useSession } from "../progress/store.ts";
 import panelStyles from "./BeatPanel.module.css";
-import { RULE_BLURBS } from "./ruleBlurbs.ts";
 import styles from "./Visualize.module.css";
+
+interface Lens {
+  id: string;
+  title: string;
+  body: string;
+  outcome: string;
+}
 
 export function Visualize({ scene }: { scene: SceneDef }) {
   const setStageView = useSession((s) => s.setStageView);
-  const [on, setOn] = useState<Record<string, boolean>>({
-    po: true,
-    start: true,
-    join: true,
-  });
-  const [atomic, setAtomic] = useState(false);
-  const programId = pickProgram(scene, on, atomic);
-  const program = scene.programs[programId];
+  const lenses = lensesFor(scene);
+  const [id, setId] = useState(lenses[0]?.id ?? scene.meta.brokenProgram);
+  const lens = lenses.find((l) => l.id === id) ?? lenses[0];
+  const program = lens ? scene.programs[lens.id] : undefined;
   const enumerated = useMemo(
     () => (program ? enumerateOutcomes(program) : null),
     [program],
   );
   const outcomes = enumerated ? outcomeList(enumerated) : [];
   const copy = copyForBeat(scene.copy, "visualize");
-  const broken = scene.programs[scene.meta.brokenProgram];
-  const brokenSet = useMemo(
-    () => (broken ? new Set(outcomeList(enumerateOutcomes(broken))) : new Set<string>()),
-    [broken],
-  );
+
+  const lensId = lens?.id;
+  const lensOutcome = lens?.outcome;
 
   useEffect(() => {
-    const w = program ? anyWitness(program) : undefined;
-    if (w) setStageView(programId, w.outcome, Boolean(on.po));
-  }, [program, programId, on.po, setStageView]);
+    if (!program || !lensId || !lensOutcome) return;
+    const witness = witnessFor(program, lensOutcome) ?? anyWitness(program);
+    if (witness) setStageView(lensId, witness.outcome, true);
+  }, [program, lensId, lensOutcome, setStageView]);
 
   return (
     <div className={panelStyles.panel}>
       <h2>Visualize</h2>
-      <p className={styles.hint}>Use the stage above. Toggle a rule, then read how the outcome list changes.</p>
-      <div className={panelStyles.prose}>
-        {copy.split("\n\n").map((p) => (
-          <p key={p.slice(0, 32)}>{p}</p>
+      <p className={styles.hint}>
+        The picture above is this version of the program. Switch versions. Read the caption on the stage after each step.
+      </p>
+      <div className={styles.lenses} role="radiogroup" aria-label="Program version">
+        {lenses.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="radio"
+            aria-checked={item.id === id}
+            className={item.id === id ? styles.on : styles.off}
+            onClick={() => setId(item.id)}
+          >
+            <span className={styles.title}>{item.title}</span>
+            <span className={styles.body}>{item.body}</span>
+          </button>
         ))}
       </div>
-      <fieldset className={styles.rules}>
-        <legend>Memory rules to include</legend>
-        {RULES.map((rule) => (
-          <div key={rule.id} className={styles.rule}>
-            <label>
-              <input
-                type="checkbox"
-                checked={Boolean(on[rule.id])}
-                onChange={() => setOn((s) => ({ ...s, [rule.id]: !s[rule.id] }))}
-              />{" "}
-              {rule.label}
-              <span className={styles.cite}> ({rule.source})</span>
-            </label>
-            <p>{RULE_BLURBS[rule.id]}</p>
-          </div>
+      <p className={styles.outcomes}>
+        Allowed endings
+        {outcomes.length ? `: ${outcomes.join(", ")}` : ": none yet"}
+        {lens ? `. The stage is showing ${lens.outcome}.` : ""}
+      </p>
+      <div className={panelStyles.prose}>
+        {copy.split("\n\n").map((p) => (
+          <p key={p.slice(0, 40)}>{p}</p>
         ))}
-        {scene.meta.id === "01-lost-update" ? (
-          <div className={styles.rule}>
-            <label>
-              <input type="checkbox" checked={atomic} onChange={() => setAtomic((v) => !v)} /> atomic
-              increment
-            </label>
-            <p>Treat the increment as one atomic step in the model.</p>
-          </div>
-        ) : null}
-      </fieldset>
-      <h3 className={styles.outHead}>Outcomes for this program</h3>
-      <ul className={styles.outcomes}>
-        {unionOutcomes(scene, outcomes, brokenSet).map((o) => (
-          <li key={o} data-allowed={outcomes.includes(o)}>
-            {o}: {outcomes.includes(o) ? "allowed" : "not with these rules"}
-          </li>
-        ))}
-      </ul>
+      </div>
     </div>
   );
 }
 
-function pickProgram(scene: SceneDef, on: Record<string, boolean>, atomic: boolean): string {
+function lensesFor(scene: SceneDef): Lens[] {
   if (scene.meta.id === "01-lost-update") {
-    if (atomic) return "atomic";
-    if (on["unlock-lock"]) return "synced";
-    if (on.volatile) return "volatile";
-    return "broken";
+    return [
+      {
+        id: "broken",
+        title: "Plain count++",
+        body: "Read, add one, write. Another thread can read the same old value.",
+        outcome: "count=1",
+      },
+      {
+        id: "volatile",
+        title: "Volatile only",
+        body: "The write is published. The increment is still two steps, so 1 can remain.",
+        outcome: "count=1",
+      },
+      {
+        id: "synced",
+        title: "Lock the increment",
+        body: "The other thread waits until this increment finishes.",
+        outcome: "count=2",
+      },
+      {
+        id: "atomic",
+        title: "Atomic increment",
+        body: "Read and write are one step. A lost total is gone.",
+        outcome: "count=2",
+      },
+    ];
   }
-  if (on.volatile || on["volatile-read"]) return "volatile";
-  if (on["unlock-lock"]) return "synced";
-  return "broken";
-}
-
-function unionOutcomes(scene: SceneDef, allowed: string[], broken: Set<string>): string[] {
-  const all = new Set([...allowed, ...broken]);
-  for (const exp of scene.meta.expected) {
-    for (const o of exp.mustContain) all.add(o);
-    for (const o of exp.mustExclude) all.add(o);
+  if (scene.meta.id === "02-visibility") {
+    return [
+      {
+        id: "broken",
+        title: "Plain flag",
+        body: "The worker may keep reading false after main writes true.",
+        outcome: scene.meta.failOutcome,
+      },
+      {
+        id: "volatile",
+        title: "Volatile flag",
+        body: "A later read of the flag sees the write. The stale pair drops out.",
+        outcome: "r1=1,r2=1",
+      },
+      {
+        id: "synced",
+        title: "Same lock",
+        body: "The write and both reads take one lock. The stale pair drops out.",
+        outcome: "r1=1,r2=1",
+      },
+    ];
   }
-  return [...all].sort();
+  return [
+    {
+      id: "broken",
+      title: "Read before join",
+      body: "Main can print 0. The child's write is not ordered yet.",
+      outcome: scene.meta.failOutcome,
+    },
+    {
+      id: scene.meta.fixedProgram ?? "fixed",
+      title: "Join, then read",
+      body: "Join happens-before the read. The print is 42.",
+      outcome:
+        scene.meta.expected.find((e) => e.program === scene.meta.fixedProgram)?.mustContain[0] ??
+        "r1=42",
+    },
+  ];
 }

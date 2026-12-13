@@ -1,3 +1,4 @@
+import { sceneDef } from "../content/catalog.ts";
 import { SCENE_IDS, SCENES, type SceneId, type SceneMeta } from "../scenes/index.ts";
 
 export type TopicId = "jmm" | "threads" | "io";
@@ -17,8 +18,7 @@ export const TOPICS: readonly TopicMeta[] = [
   {
     id: "jmm",
     title: "Java memory model",
-    summary:
-      "Eight scenes on lost updates, visibility, volatile, monitors, atomics, and publication.",
+    summary: "Shared fields, lost updates, and flags another thread never sees.",
     status: "active",
     sceneIds: JMM_SCENES,
   },
@@ -45,6 +45,10 @@ export function topicForScene(sceneId: SceneId): TopicMeta {
 export function scenesForTopic(topic: TopicMeta): SceneMeta[] {
   if (topic.sceneIds.length === 0) return [];
   return SCENES.filter((s) => topic.sceneIds.includes(s.id));
+}
+
+export function playableScenesForTopic(topic: TopicMeta): SceneMeta[] {
+  return scenesForTopic(topic).filter((scene) => sceneDef(scene.id));
 }
 
 export function activeTopics(): TopicMeta[] {

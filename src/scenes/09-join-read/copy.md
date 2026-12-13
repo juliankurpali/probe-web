@@ -1,27 +1,25 @@
 ## Understand
 
-A child thread writes forty-two into value. On main, you read value before you join that child.
+A child thread writes 42. Main reads that field, and only then joins the child.
 
-The model may still show zero. Join has not ordered the child's write ahead of your read yet.
-
-Say what main can print. Then step a run where the print is zero. Skip intro if you want to guess first.
+Join is what orders the child's writes before your read. A read that happens first can still see 0.
 
 ## Visualize
 
-Start and join draw solid edges on the stage. A read that sits before join has no edge from the child's write.
+Start and join are edges you can see. A read that sits above join has no edge from the child's write, so 0 stays allowed.
 
-Move the read below join in the program order on main. The zero print should leave the outcome set.
+Move the read to after join. The print of 0 leaves the model. 42 remains.
 
 ## Experiment
 
-Step until main reads. Ask whether the child could still be running. Find a run with r1 equals zero, then one with forty-two.
+Step until main reads. Find a run that prints 0, then one that prints 42. The child can still be running when main reads early.
 
 ## Apply
 
-Turn on the fix that means join before read. The checker maps it to the reordered program.
+Join the child before main reads. That is the whole fix.
 
-The accept set is never r1 equals zero. Always r1 equals forty-two.
+A passing program never prints 0. It prints 42.
 
 ## Verify
 
-Say whether sleeping on main would force forty-two. It would not. Then break the fixed program so zero returns.
+Sleeping on main does not force 42. Then break the fixed program so 0 comes back.

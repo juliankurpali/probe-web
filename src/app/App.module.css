@@ -26,7 +26,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--memory);
-  text-shadow: 0 0 12px var(--glow);
   border: none;
   background: none;
   min-height: 44px;

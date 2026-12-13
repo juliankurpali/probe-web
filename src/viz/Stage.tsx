@@ -69,7 +69,7 @@ export function Stage({
       >
         <div className={styles.bezel}>
           <span className={styles.led} data-on={led} aria-hidden="true" />
-          {playing ? "Run" : step >= max && max > 0 ? "Done" : "Hold"}
+          {playing ? "Playing" : step >= max && max > 0 ? "Finished" : "Ready"}
         </div>
         <ul className={styles.legend}>
           <li>
@@ -107,6 +107,7 @@ export function Stage({
           step={step}
           failing={failing}
         />
+        <p className={styles.caption}>{desc}</p>
       </div>
       <details>
         <summary>Text alternative</summary>

@@ -1,15 +1,15 @@
 :root,
 [data-theme="dark"] {
-  --chassis: #07090d;
-  --paper: #0e1412;
-  --ink: #e7f6ee;
-  --graphite: #c5d4cc;
-  --thread-a: #3ee0ff;
-  --thread-b: #ffb020;
-  --memory: #b6ff4a;
-  --stale: #ff6b5c;
+  --chassis: #12151a;
+  --paper: #1c2128;
+  --ink: #f3f1ea;
+  --graphite: #c4c0b6;
+  --thread-a: #7ec8ff;
+  --thread-b: #f0b429;
+  --memory: #8fd18a;
+  --stale: #ff8b7a;
   --hb: #f3e2b3;
-  --glow: color-mix(in srgb, var(--memory) 35%, transparent);
+  --glow: transparent;
   --ease-move: cubic-bezier(0.2, 0, 0, 1);
   --dur: 200ms;
   --dur-step: 220ms;
@@ -26,16 +26,16 @@
 }
 
 html[data-theme="light"] {
-  --chassis: #e7eee8;
-  --paper: #f4f7f4;
-  --ink: #101614;
-  --graphite: #3d4c44;
-  --thread-a: #00708a;
-  --thread-b: #8a5000;
-  --memory: #215400;
-  --stale: #9b1c14;
+  --chassis: #f4f1ea;
+  --paper: #fffcf7;
+  --ink: #1c1915;
+  --graphite: #5c564c;
+  --thread-a: #1d4e89;
+  --thread-b: #9a3412;
+  --memory: #0f6e56;
+  --stale: #b42318;
   --hb: #5c4714;
-  --glow: color-mix(in srgb, var(--memory) 18%, transparent);
+  --glow: transparent;
 }
 
 html,
@@ -58,30 +58,9 @@ html[data-theme="light"] {
 body {
   font-family: var(--font-ui);
   font-size: var(--step-18);
-  line-height: 1.55;
+  line-height: 1.6;
   background-color: var(--chassis);
-  background-image:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 3px,
-      color-mix(in srgb, var(--ink) 5%, transparent) 3px,
-      color-mix(in srgb, var(--ink) 5%, transparent) 4px
-    ),
-    linear-gradient(to right, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
-    radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, #000 45%, transparent) 100%);
-  background-size: auto, 48px 48px, 48px 48px, 100% 100%;
-  background-attachment: fixed;
-}
-
-html[data-motion="reduced"] body,
-html[data-hidden="true"] body {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
-    radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, #000 45%, transparent) 100%);
-  background-size: 48px 48px, 48px 48px, 100% 100%;
+  background-image: none;
 }
 
 h1,
@@ -130,16 +109,22 @@ input[type="file"] {
 button {
   background: var(--paper);
   color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: 8px;
   padding: 0.55rem 0.9rem;
   min-height: 44px;
   cursor: pointer;
-  transition: box-shadow 120ms var(--ease-move), border-color 120ms var(--ease-move);
 }
 
 button:hover:not(:disabled) {
-  border-color: var(--memory);
-  box-shadow: 0 0 12px var(--glow);
+  border-color: var(--ink);
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  font-weight: 700;
 }
 
 button:disabled {

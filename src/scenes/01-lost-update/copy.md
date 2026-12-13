@@ -1,31 +1,29 @@
 ## Understand
 
-Two threads each add one to the same counter. Main joins both threads, then prints the total.
+Two threads each add one to the same counter. After both finish, you would expect two.
 
-Each `count++` is a read and a write. Nothing orders one thread's pair with the other thread's pair.
+`count++` is not one step. It reads the current number, adds one in the thread, then writes that number back. The other thread can read the old number before the first write lands.
 
-Guess the totals first. Then step the run where the total is one.
-
-Virtual threads change how many threads you can start. They do not change these memory rules.
+Join only waits until both threads are done. It does not stop them from reading the same value.
 
 ## Visualize
 
-Each increment is a read of count, then a write of that value plus one. Program-order arrows stay inside one thread.
+Watch one shared number. Pick a version of the program and see which finals the model still allows.
 
-There is no arrow from one thread's write to the other thread's read. Turn on a synchronized block to add an unlock-to-lock edge. The lost total should disappear.
+Plain `count++` can finish at 1 or 2. Volatile does not glue the read to the write, so 1 can remain. A lock around the whole increment, or an atomic increment, leaves only 2.
 
 ## Experiment
 
-Step Thread A and Thread B. Find the run where the final value is one. Then find a run where it is two.
+Step the two threads yourself. Find a schedule that prints 1, then one that prints 2.
 
-A thread waiting on a lock cannot move until the lock is free. Reset returns to step zero at once.
+When a button says the other thread is next, that is the model refusing to skip ahead in this particular run.
 
 ## Apply
 
-Start from the broken counter. You may wrap the increment in synchronized, or make the field atomic. Volatile is available so you can see that it fails.
+Stop the lost update. The read and the write have to become one step, or the other thread has to wait outside a lock.
 
-Check my fix runs the model. The accept set is never count equals one. Always count equals two.
+Volatile is here so you can see it fail. A passing fix never allows a final count of 1, and still allows 2.
 
 ## Verify
 
-Predict the finals for three plain count increments. Then take the AtomicInteger version and make the smallest change that brings count equals one back.
+Three threads, same bug. Then take a correct atomic counter and put the bug back with the smallest change.

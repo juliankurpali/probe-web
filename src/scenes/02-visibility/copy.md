@@ -1,29 +1,27 @@
 ## Understand
 
-A worker spins while a flag is false. Main sets the flag later. In the model, worker reads may still see the initial value.
+A worker loops while `flag` is false. Main sets `flag` to true later. You would expect the loop to stop.
 
-The model can allow a stale read. It cannot promise the loop ends.
+A plain read is allowed to keep seeing the old false. The model is not promising that the loop ends.
 
-The panel titled "What the compiler may do" is a JIT story. It is not model output.
-
-Step a plain-flag run where the worker reads one, then zero. Skip intro if you want to guess first.
+The panel about the compiler is a separate story. It is not what the memory model just computed.
 
 ## Visualize
 
-A plain read of the flag may see zero even after the write appears in the program.
+A plain flag can be read as false after main has written true. That stale pair is the bug.
 
-Make the flag volatile. The stale pair leaves the outcome set. That is monotonic visibility, not a promise that the loop stops.
+Mark the flag volatile, or protect the write and the reads with the same lock. The stale pair leaves the allowed outcomes. The model still does not promise the loop stops in real time. It only drops that reversed pair.
 
 ## Experiment
 
-Step the worker reads. Ask whether the worker can read one and then zero. With a plain flag, yes. With volatile, no.
+Step the worker's reads. With a plain flag, the worker can see true and then false. With volatile, that pair is gone.
 
 ## Apply
 
-Make the flag visible. Mark it volatile, or use one lock on the write and both reads.
+Make the flag visible to the worker. Volatile is the small fix. One lock on the write and both reads also works.
 
-The accept set is never the stale pair. Volatile is the tight fix.
+A passing fix never allows the stale pair.
 
 ## Verify
 
-Say whether sleep in the loop makes a plain flag correct. It does not. Then break the volatile program so a reversed read pair returns.
+Sleeping inside the loop does not make a plain flag correct. Then break a volatile flag so the reversed reads come back.

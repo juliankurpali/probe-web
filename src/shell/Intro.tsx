@@ -25,17 +25,12 @@ export function Intro({ asDialog = false }: { asDialog?: boolean }) {
         Probe
       </h1>
       <p>
-        Probe is an interactive lab for runtime ideas you cannot read off the page. You watch a
-        model run, predict outcomes, then check fixes.
+        Probe teaches a few Java concurrency surprises you cannot settle by reading the code once.
+        You guess an outcome, watch one run, then change the program until the bad outcome is gone.
       </p>
       <p>
-        The first track is the Java Memory Model: eight scenes on races and visibility. The model
-        shows what Java allows; it is not the JVM. Each scene has five beats: understand, visualize,
-        experiment, apply, and verify.
-      </p>
-      <p>
-        Pick a topic, read a short intro, then open its scenes. Progress stays on this device. You
-        can export it from settings.
+        Start with shared memory: a lost increment, then a flag the other thread can miss. A second
+        topic covers join. The model shows what Java allows. It is not the JVM.
       </p>
       <p>
         <button type="button" className={styles.enter} onClick={browseTopics}>
