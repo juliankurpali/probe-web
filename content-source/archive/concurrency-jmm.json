@@ -1,0 +1,737 @@
+{
+  "id": "java.concurrency-jmm",
+  "area": "java",
+  "sort_order": 2,
+  "title": "Java concurrency and the Java Memory Model",
+  "summary": "Java 21-first deep pilot: shared-heap races, JMM/happens-before, volatile, synchronized, CAS, executors, CompletableFuture exceptional completion, and virtual threads, taught for real backends.",
+  "estimated_minutes": 50,
+  "levels": {
+    "beginner": "Threads in one JVM share the heap. That sharing is useful and dangerous.\n\nDanger comes in three flavors you should name separately. Atomicity: count++ looks like one step but is read, add, write, so two threads can lose an update. Visibility: one thread sets a flag and another may keep seeing the old value because nothing forces a fresh read. Ordering: CPUs and the JIT reorder code in ways that stay legal for one thread but surprise you across threads.\n\nConcurrency means many tasks in progress (they interleave). Parallelism means many things at the same wall-clock time on multiple cores. You can be concurrent on one core. Virtual threads (Java 21) help concurrent blocking I/O; they do not magically speed a pure CPU loop.\n\nYour first toolbox: synchronized (exclusion plus visibility), volatile (visibility and ordering for one field, not atomic RMW), AtomicInteger (lock-free counters), and executors so you submit tasks instead of spawning raw platform threads. Prefer a private final lock object. Prefer bounded ThreadPoolExecutor queues in servers. Prefer AtomicInteger or LongAdder for counters, not volatile.",
+    "intermediate": "The Java Memory Model (JLS chapter 17) is written in happens-before. If action A happens-before B, B is guaranteed to see A's effects. Daily rules: program order in one thread; unlocking a monitor happens-before every later lock of that same monitor; a volatile write happens-before every later read of that field; Thread.start happens-before the started thread's actions; a thread's actions happen-before a successful join on it. java.util.concurrent adds edges: submit happens-before the task runs; Future computation happens-before successful get; concurrent collection handoff; Lock.unlock happens-before a later successful lock.\n\nA data race is conflicting accesses to the same variable from different threads, at least one a write, with no happens-before between them. Correctly synchronized (data-race-free) programs behave as if sequentially consistent. With races you can see stale values and half-built objects. That is why double-checked locking needs a volatile instance field, or you skip DCL and use the holder-class idiom (class initialization is thread-safe).\n\nvolatile fixes stop-flag bugs and helps safe publication. It does not make count++ atomic. ReentrantLock matches synchronized's exclusion and visibility but adds tryLock, lockInterruptibly, fairness, and multiple Conditions; always unlock in finally. Executors.newFixedThreadPool uses an unbounded queue; build ThreadPoolExecutor with a bounded queue and a rejection policy instead. CompletableFuture async methods without an Executor use ForkJoinPool.commonPool(), a bad home for blocking I/O. When a supplier throws, the future completes exceptionally (exception stored); get/join rethrow wrappers, thenApply skips and propagates, whenComplete/handle/exceptionally observe or recover. Skipping get/join without handlers means you ignored a stored failure; the exception was not deleted.",
+    "advanced": "Final fields get a freeze after the constructor: once construction finishes and this did not escape, any thread that obtains the reference sees the correct final values even without further synchronization. That underpins immutable value objects.\n\nCAS (compare-and-set) powers Atomic* classes: read expected, write new only if still expected, else retry. LongAdder spreads hot counter updates across cells and sums on read; prefer it for write-mostly metrics under contention. Two atomics do not compose into one atomic business operation; use one lock for multi-field invariants.\n\nDeadlocks come from lock-order inversion; detect with jcmd Thread.print or ThreadMXBean.findDeadlockedThreads. Starvation and livelock are rarer but real under unfair locks or naive retry.\n\nVirtual threads are final in Java 21 (JEP 444): cheap threads mounted on carriers; blocking JDK I/O can unmount and free the carrier. Do not pool them; create one per task; limit scarce resources with Semaphore or connection pools. On JDK 21 to 23, blocking inside synchronized can pin the carrier; JEP 491 in JDK 24 removes most synchronized pinning. Spring Boot enables virtual threads with spring.threads.virtual.enabled=true (Java 21+; docs recommend 24+). They are daemon threads; keep-alive may matter for scheduled work.\n\nPerformance: shrink contended critical sections; do not block on commonPool; measure pool sizing; treat virtual threads as a concurrency tool, not free parallelism."
+  },
+  "examples": [
+    {
+      "title": "The lost update",
+      "body": "Two threads each increment 100_000 times often finish below 200_000. volatile does not fix it. AtomicInteger.incrementAndGet or synchronized around the update does.",
+      "code": "class Counter {\n    private int count;\n    void increment() { count++; } // read, add, write\n    int get() { return count; }\n}",
+      "code_language": "java"
+    },
+    {
+      "title": "Stop flag that never stops",
+      "body": "Without volatile there is no happens-before from stop() to the loop read, and the JIT may hoist the read. volatile makes the write visible.",
+      "code": "class Worker implements Runnable {\n    private volatile boolean running = true;\n\n    public void run() {\n        while (running) { doWork(); }\n    }\n\n    void stop() { running = false; }\n}",
+      "code_language": "java"
+    },
+    {
+      "title": "Bounded pool with backpressure",
+      "body": "Eight threads, at most 500 queued tasks, CallerRunsPolicy when full so producers slow down instead of growing an unbounded queue.",
+      "code": "ExecutorService pool = new ThreadPoolExecutor(\n    8, 8,\n    0L, TimeUnit.MILLISECONDS,\n    new ArrayBlockingQueue<>(500),\n    new ThreadPoolExecutor.CallerRunsPolicy());",
+      "code_language": "java"
+    },
+    {
+      "title": "Safe DCL or skip it",
+      "body": "Broken DCL without volatile can expose a partially constructed object. Prefer the holder idiom.",
+      "code": "class Config {\n    private static class Holder {\n        static final Config INSTANCE = new Config();\n    }\n    static Config get() { return Holder.INSTANCE; }\n}",
+      "code_language": "java"
+    },
+    {
+      "title": "Fan-out with virtual threads",
+      "body": "Java 21: one virtual thread per blocking supplier call. ExecutorService is AutoCloseable; close waits for tasks.",
+      "code": "try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {\n    List<Future<Price>> futures = suppliers.stream()\n        .map(s -> exec.submit(() -> s.fetchPrice(sku)))\n        .toList();\n    for (Future<Price> f : futures) {\n        prices.add(f.get());\n    }\n}",
+      "code_language": "java"
+    },
+    {
+      "title": "CompletableFuture with executor and observation",
+      "body": "Pass your executor (commonPool is wrong for blocking I/O). whenComplete observes exceptional completion; exceptionally recovers. The exception was stored in the future either way.",
+      "code": "CompletableFuture.supplyAsync(() -> fetch(id), ioExecutor)\n    .thenApply(this::parse)\n    .orTimeout(2, TimeUnit.SECONDS)\n    .whenComplete((ok, err) -> { if (err != null) log(err); })\n    .exceptionally(ex -> fallback());",
+      "code_language": "java"
+    }
+  ],
+  "use_cases": [
+    {
+      "title": "Request handling with virtual threads",
+      "body": "With spring.threads.virtual.enabled=true (Boot 3.2+, Java 21+), each request can run on a virtual thread. Blocking JDBC still limited by the pool; size that deliberately. Prefer Java 24+ when synchronized pinning matters."
+    },
+    {
+      "title": "Background jobs with backpressure",
+      "body": "Report generation goes to a bounded ThreadPoolExecutor so a burst slows producers instead of eating the heap."
+    },
+    {
+      "title": "Shared caches",
+      "body": "ConcurrentHashMap.computeIfAbsent loads once per key. Keep the mapping function short; for slow loads prefer a cache library with expiry."
+    },
+    {
+      "title": "Hot metrics counters",
+      "body": "LongAdder for write-mostly request counters under contention; AtomicLong when you need frequent exact values or CAS protocols."
+    }
+  ],
+  "mistakes": [
+    {
+      "mistake": "Using volatile for a counter",
+      "why": "volatile gives visibility, not atomicity. count++ on a volatile field still loses updates.",
+      "fix": "Use AtomicInteger or LongAdder, or guard the whole RMW with a lock."
+    },
+    {
+      "mistake": "Executors.newFixedThreadPool in a server",
+      "why": "Its queue is unbounded (Javadoc). When downstream slows, the queue grows until memory and latency collapse.",
+      "fix": "Construct ThreadPoolExecutor with a bounded queue and an explicit rejection policy."
+    },
+    {
+      "mistake": "Blocking on ForkJoinPool.commonPool()",
+      "why": "CompletableFuture async methods without an Executor use commonPool(). Blocking I/O there starves unrelated parallel work.",
+      "fix": "Pass an application executor or a virtual-thread-per-task executor."
+    },
+    {
+      "mistake": "Thinking CF exceptions disappear if you skip get/join",
+      "why": "A thrown supplier completes the future exceptionally; the exception is stored. get throws ExecutionException, join throws CompletionException, thenApply propagates, whenComplete/handle/exceptionally can observe or recover.",
+      "fix": "Always observe: whenComplete/handle/exceptionally and/or join/get on an owner path. Fix the executor too."
+    },
+    {
+      "mistake": "Locking on different objects for shared state",
+      "why": "synchronized only excludes threads that lock the same monitor.",
+      "fix": "One private final lock object per protected state machine."
+    },
+    {
+      "mistake": "Pooling virtual threads",
+      "why": "They are cheap to create; a small pool reintroduces the bottleneck.",
+      "fix": "One virtual thread per task; Semaphore for scarce resources."
+    },
+    {
+      "mistake": "Broken double-checked locking",
+      "why": "Without volatile on the published reference, another thread can see the ref before constructor writes.",
+      "fix": "Declare the field volatile, or use the holder-class / enum singleton idiom."
+    }
+  ],
+  "interview_questions": [
+    {
+      "question": "What is the difference between volatile and synchronized?",
+      "level": "mid",
+      "answer": "volatile makes reads and writes of one field visible and ordered across threads but does not make compound actions atomic. synchronized gives mutual exclusion and visibility via unlock happens-before later lock of the same monitor. Use volatile for flags and safe publication; locks or atomics for RMW and invariants."
+    },
+    {
+      "question": "Why is count++ not thread-safe, and how do you fix it?",
+      "level": "mid",
+      "answer": "It is read, add, write. Two threads can interleave and lose an update. Fix with AtomicInteger.incrementAndGet, LongAdder under heavy write contention, or synchronized around update and reads."
+    },
+    {
+      "question": "Explain happens-before with a concrete example.",
+      "level": "senior",
+      "answer": "Name a real edge: writing a config to a volatile field so readers that see the new reference also see prior writes; or submit to an executor so the task sees state written before submit. Then say what breaks without the edge, like DCL without volatile."
+    },
+    {
+      "question": "Virtual threads: when do they help, and when don't they?",
+      "level": "senior",
+      "answer": "They help many concurrent blocking I/O tasks in thread-per-request style. They do not speed CPU-bound work, do not remove pool/rate limits, and on Java 21-23 blocking inside synchronized can pin carriers. Do not pool them; cap downstream concurrency. JDK 24 (JEP 491) removes most synchronized pinning."
+    },
+    {
+      "question": "How do you size a thread pool for CPU-bound versus I/O-bound work?",
+      "level": "senior",
+      "answer": "CPU-bound: about the number of cores. I/O-bound on platform threads: cores times (1 + wait/compute) as a starting heuristic, then measure. With virtual threads, often one per task plus a semaphore for the scarce resource."
+    },
+    {
+      "question": "What is a data race in the JMM sense?",
+      "level": "senior",
+      "answer": "Conflicting accesses to the same variable from different threads, at least one a write, not ordered by happens-before. Race-free programs get the sequential-consistency guarantee; with races you can observe stale or surprising values."
+    }
+  ],
+  "followups": [
+    {
+      "question": "Why does double-checked locking need volatile?",
+      "answer": "Without it, the reference write can become visible before constructor writes. volatile adds the happens-before edge from the publishing write to the reader. Holder-class idiom avoids the issue via class initialization."
+    },
+    {
+      "question": "What do final fields give you for thread safety?",
+      "answer": "After the constructor finishes, any thread that obtains the reference sees correct final field values even without synchronization, if this did not escape during construction."
+    },
+    {
+      "question": "How would you find a deadlock in production?",
+      "answer": "jcmd <pid> Thread.print or jstack. The JVM reports Java-level deadlocks. ThreadMXBean.findDeadlockedThreads helps continuous monitoring."
+    },
+    {
+      "question": "AtomicLong or LongAdder?",
+      "answer": "AtomicLong when you need the exact value often or CAS semantics. LongAdder for hot write-mostly counters with rare reads."
+    },
+    {
+      "question": "What happens-before edges do executors give you?",
+      "answer": "Actions before submit happen-before the task runs. Actions of the computation happen-before successful Future.get in another thread."
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Fix the lazy singleton",
+      "prompt": "This lazy initialization is broken under concurrency. Explain what can go wrong and fix it in two ways.",
+      "code": "class Config {\n    private static Config instance;\n    static Config get() {\n        if (instance == null) {\n            synchronized (Config.class) {\n                if (instance == null) instance = new Config();\n            }\n        }\n        return instance;\n    }\n}",
+      "code_language": "java",
+      "hint": "What can another thread observe between the reference write and the constructor's writes?",
+      "solution": "The unsynchronized first read can see a non-null reference whose fields are not visible yet. Fix 1: declare instance volatile. Fix 2: holder idiom. Class initialization is thread-safe. An enum singleton also works.",
+      "solution_code": "class Config {\n    private static class Holder {\n        static final Config INSTANCE = new Config();\n    }\n    static Config get() { return Holder.INSTANCE; }\n}"
+    },
+    {
+      "title": "Make the cache thread-safe",
+      "prompt": "Two threads can both miss and load the same expensive value. Make it load once per key without one global lock.",
+      "code": "Map<String, Rate> cache = new HashMap<>();\nRate rate(String currency) {\n    Rate r = cache.get(currency);\n    if (r == null) {\n        r = loadRate(currency);\n        cache.put(currency, r);\n    }\n    return r;\n}",
+      "code_language": "java",
+      "hint": "The check-then-act needs to be one atomic operation per key.",
+      "solution": "Use ConcurrentHashMap.computeIfAbsent. Mapping function runs at most once per absent key. For slow loads consider Caffeine with expiry.",
+      "solution_code": "Map<String, Rate> cache = new ConcurrentHashMap<>();\n\nRate rate(String currency) {\n    return cache.computeIfAbsent(currency, this::loadRate);\n}"
+    },
+    {
+      "title": "Repair the future pipeline",
+      "prompt": "This blocks the common pool, and if httpGet throws the future completes exceptionally but nobody observes it. Fix the executor and observe the failure.",
+      "code": "CompletableFuture<String> f = CompletableFuture\n    .supplyAsync(() -> httpGet(url))\n    .thenApply(this::parse);\n// no get/join/whenComplete: exceptional completion is ignored by the caller",
+      "code_language": "java",
+      "hint": "Where do async methods without an Executor run? What state is the future in after a throw?",
+      "solution": "Pass an I/O executor (or virtual-thread executor). The throw already completed the future exceptionally; observe with whenComplete/handle/exceptionally and/or join/get so your code reacts to that stored failure.",
+      "solution_code": "CompletableFuture<String> f = CompletableFuture\n    .supplyAsync(() -> httpGet(url), ioExecutor)\n    .thenApply(this::parse)\n    .whenComplete((v, ex) -> { if (ex != null) log(ex); })\n    .exceptionally(ex -> fallback());\nString body = f.join();"
+    }
+  ],
+  "related": [
+    {
+      "label": "Happens-before",
+      "note": "Glossary card for the core JMM relation.",
+      "ref": "term:term.happens-before"
+    },
+    {
+      "label": "Process vs thread",
+      "note": "Shared heap vs per-thread stacks, the picture this chapter starts from.",
+      "ref": "unit:unit.w1.process-thread"
+    },
+    {
+      "label": "Executors and races",
+      "note": "Path unit that makes you explain pools and lost updates out loud.",
+      "ref": "unit:unit.w2.java-concurrency"
+    }
+  ],
+  "practice_units": [
+    "unit.w2.java-concurrency",
+    "unit.w1.process-thread"
+  ],
+  "status": "published",
+  "diagrams": [
+    {
+      "id": "d-shared-heap",
+      "section": "overview",
+      "type": "flow",
+      "title": "Shared heap in one JVM",
+      "caption": "Platform and virtual threads all reach the same heap objects.",
+      "alt": "Diagram of one JVM process with threads pointing at a shared heap",
+      "spec": {
+        "type": "flow",
+        "nodes": [
+          {
+            "id": "p",
+            "label": "JVM process"
+          },
+          {
+            "id": "h",
+            "label": "Shared heap"
+          },
+          {
+            "id": "a",
+            "label": "Thread A"
+          },
+          {
+            "id": "b",
+            "label": "Thread B"
+          },
+          {
+            "id": "v",
+            "label": "Virtual threads"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "h",
+            "label": "read/write"
+          },
+          {
+            "from": "b",
+            "to": "h",
+            "label": "read/write"
+          },
+          {
+            "from": "v",
+            "to": "h",
+            "label": "via carriers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d-lost-update",
+      "section": "atomicity",
+      "type": "timeline",
+      "title": "Lost update timeline",
+      "caption": "Both threads read 0, both write 1. One increment vanishes.",
+      "alt": "Interleaved read-add-write on count showing lost update",
+      "spec": {
+        "type": "timeline",
+        "lanes": [
+          {
+            "id": "A",
+            "label": "Thread A"
+          },
+          {
+            "id": "B",
+            "label": "Thread B"
+          }
+        ],
+        "events": [
+          {
+            "lane": "A",
+            "t": 0,
+            "label": "READ 0"
+          },
+          {
+            "lane": "B",
+            "t": 1,
+            "label": "READ 0"
+          },
+          {
+            "lane": "A",
+            "t": 2,
+            "label": "ADD 1"
+          },
+          {
+            "lane": "B",
+            "t": 3,
+            "label": "ADD 1"
+          },
+          {
+            "lane": "A",
+            "t": 4,
+            "label": "WRITE 1"
+          },
+          {
+            "lane": "B",
+            "t": 5,
+            "label": "WRITE 1"
+          }
+        ],
+        "result": "count = 1 (expected 2)"
+      }
+    },
+    {
+      "id": "d-hb-lock",
+      "section": "happens-before",
+      "type": "sequence",
+      "title": "Unlock happens-before later lock",
+      "caption": "Writes before unlock become visible to the next locker of the same monitor.",
+      "alt": "Sequence diagram of lock handoff happens-before",
+      "spec": {
+        "type": "sequence",
+        "actors": [
+          "Thread A",
+          "Monitor m",
+          "Thread B"
+        ],
+        "messages": [
+          {
+            "from": "Thread A",
+            "to": "Monitor m",
+            "label": "lock"
+          },
+          {
+            "from": "Thread A",
+            "to": "Thread A",
+            "label": "url = ..."
+          },
+          {
+            "from": "Thread A",
+            "to": "Monitor m",
+            "label": "unlock"
+          },
+          {
+            "from": "Thread B",
+            "to": "Monitor m",
+            "label": "lock (later)"
+          },
+          {
+            "from": "Thread B",
+            "to": "Thread B",
+            "label": "read url"
+          }
+        ],
+        "notes": [
+          "hb: unlock → later lock",
+          "transitive: write → read"
+        ]
+      }
+    },
+    {
+      "id": "d-volatile-flag",
+      "section": "volatile",
+      "type": "timeline",
+      "title": "Stop flag without vs with volatile",
+      "caption": "Without a happens-before edge the worker may keep a stale true forever in this teaching model.",
+      "alt": "Timeline comparing plain flag vs volatile flag visibility",
+      "spec": {
+        "type": "timeline",
+        "lanes": [
+          {
+            "id": "W",
+            "label": "Worker"
+          },
+          {
+            "id": "C",
+            "label": "Controller"
+          }
+        ],
+        "events": [
+          {
+            "lane": "W",
+            "t": 0,
+            "label": "READ running=true"
+          },
+          {
+            "lane": "C",
+            "t": 1,
+            "label": "WRITE false"
+          },
+          {
+            "lane": "W",
+            "t": 2,
+            "label": "STALE true?"
+          },
+          {
+            "lane": "W",
+            "t": 3,
+            "label": "VOL_READ false"
+          }
+        ],
+        "result": "volatile write → later volatile read fixes visibility"
+      }
+    },
+    {
+      "id": "d-safe-pub",
+      "section": "volatile",
+      "type": "memory",
+      "title": "Safe publication of a config object",
+      "caption": "Constructor writes, then volatile store of the reference. Readers that see the ref see prior writes.",
+      "alt": "Memory picture of safe publication via volatile reference",
+      "spec": {
+        "type": "memory",
+        "cells": [
+          {
+            "name": "Endpoint.host",
+            "value": "\"api\"",
+            "note": "ctor write"
+          },
+          {
+            "name": "Endpoint.port",
+            "value": "443",
+            "note": "ctor write"
+          },
+          {
+            "name": "holder.endpoint",
+            "value": "ref",
+            "note": "volatile write"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "ctor writes",
+            "to": "volatile write",
+            "label": "program order"
+          },
+          {
+            "from": "volatile write",
+            "to": "reader",
+            "label": "hb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d-cas-retry",
+      "section": "cas",
+      "type": "flow",
+      "title": "CAS retry loop",
+      "caption": "If the cell changed, CAS fails and you reread. Blind write-from-register cannot do that.",
+      "alt": "Flowchart of compare-and-set increment with retry",
+      "spec": {
+        "type": "flow",
+        "nodes": [
+          {
+            "id": "r",
+            "label": "read expected"
+          },
+          {
+            "id": "c",
+            "label": "CAS expected→+1"
+          },
+          {
+            "id": "ok",
+            "label": "success"
+          },
+          {
+            "id": "fail",
+            "label": "fail → retry"
+          }
+        ],
+        "edges": [
+          {
+            "from": "r",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "ok",
+            "label": "match"
+          },
+          {
+            "from": "c",
+            "to": "fail",
+            "label": "changed"
+          },
+          {
+            "from": "fail",
+            "to": "r"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d-sync-handoff",
+      "section": "synchronized",
+      "type": "sequence",
+      "title": "Synchronized handoff of x",
+      "caption": "Publisher unlocks after write; reader locks then reads and must see 42.",
+      "alt": "Sequence of synchronized publish and read of x",
+      "spec": {
+        "type": "sequence",
+        "actors": [
+          "Publisher",
+          "Monitor m",
+          "Reader"
+        ],
+        "messages": [
+          {
+            "from": "Publisher",
+            "to": "Monitor m",
+            "label": "lock"
+          },
+          {
+            "from": "Publisher",
+            "to": "Publisher",
+            "label": "x = 42"
+          },
+          {
+            "from": "Publisher",
+            "to": "Monitor m",
+            "label": "unlock"
+          },
+          {
+            "from": "Reader",
+            "to": "Monitor m",
+            "label": "lock"
+          },
+          {
+            "from": "Reader",
+            "to": "Reader",
+            "label": "read x → 42"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d-pool-queue",
+      "section": "executors",
+      "type": "flow",
+      "title": "Bounded pool with backpressure",
+      "caption": "Fixed workers, bounded queue, CallerRunsPolicy when full so producers slow down.",
+      "alt": "Flow of tasks into a bounded thread pool queue",
+      "spec": {
+        "type": "flow",
+        "nodes": [
+          {
+            "id": "prod",
+            "label": "Producers"
+          },
+          {
+            "id": "q",
+            "label": "Queue ≤ 500"
+          },
+          {
+            "id": "w",
+            "label": "8 workers"
+          },
+          {
+            "id": "cr",
+            "label": "CallerRuns"
+          }
+        ],
+        "edges": [
+          {
+            "from": "prod",
+            "to": "q"
+          },
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "prod",
+            "to": "cr",
+            "label": "queue full"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d-cf-exception",
+      "section": "completable-future",
+      "type": "flow",
+      "title": "CompletableFuture exceptional completion",
+      "caption": "A throw stores failure in the future. Observe with whenComplete/handle/exceptionally or join/get.",
+      "alt": "Flow showing exceptional completion propagation in CompletableFuture",
+      "spec": {
+        "type": "flow",
+        "nodes": [
+          {
+            "id": "s",
+            "label": "supplyAsync throws"
+          },
+          {
+            "id": "x",
+            "label": "completed exceptionally"
+          },
+          {
+            "id": "skip",
+            "label": "thenApply skipped"
+          },
+          {
+            "id": "obs",
+            "label": "whenComplete / join"
+          }
+        ],
+        "edges": [
+          {
+            "from": "s",
+            "to": "x"
+          },
+          {
+            "from": "x",
+            "to": "skip",
+            "label": "propagates"
+          },
+          {
+            "from": "x",
+            "to": "obs",
+            "label": "observe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d-vt-mount",
+      "section": "virtual-threads",
+      "type": "flow",
+      "title": "Virtual thread mount, unmount, pin",
+      "caption": "Blocking I/O can unmount from a carrier. On JDK 21-23, synchronized blocking may pin the carrier; JDK 24 largely removes that.",
+      "alt": "Flow of virtual threads mounting on carrier platform threads",
+      "spec": {
+        "type": "flow",
+        "nodes": [
+          {
+            "id": "vt1",
+            "label": "VT blocked I/O"
+          },
+          {
+            "id": "c",
+            "label": "Carrier"
+          },
+          {
+            "id": "vt2",
+            "label": "VT runnable"
+          },
+          {
+            "id": "pin",
+            "label": "Pinned (21-23 sync)"
+          }
+        ],
+        "edges": [
+          {
+            "from": "vt1",
+            "to": "c",
+            "label": "unmount"
+          },
+          {
+            "from": "c",
+            "to": "vt2",
+            "label": "mount"
+          },
+          {
+            "from": "pin",
+            "to": "c",
+            "label": "holds carrier"
+          }
+        ]
+      }
+    }
+  ],
+  "videos": [
+    {
+      "id": "v-goetz-concurrent-parallel",
+      "section": "overview",
+      "title": "From Concurrent to Parallel - Brian Goetz",
+      "channel": "ChariotSolutions",
+      "duration": "~45 min",
+      "whyRelevant": "Clearest distinction between concurrency and parallelism from a Java language architect.",
+      "url": "https://www.youtube.com/watch?v=QicNusGdz4g",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "id": "v-java-scalable-concurrency",
+      "section": "overview",
+      "title": "Modern, Scalable Concurrency for the Java Platform",
+      "channel": "Java",
+      "duration": "~50 min",
+      "whyRelevant": "Official Java channel overview of modern concurrency and Loom-era thinking.",
+      "url": "https://www.youtube.com/watch?v=fq0OEX0XYR8",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "id": "v-thinking-in-parallel",
+      "section": "overview",
+      "title": "Thinking In Parallel - Stuart Marks and Brian Goetz",
+      "channel": "Devoxx",
+      "duration": "~50 min",
+      "whyRelevant": "When parallel speedups help and when they do not. Cost-model intuition.",
+      "url": "https://www.youtube.com/watch?v=2nup6Oizpcw",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "id": "v-age-of-vt",
+      "section": "virtual-threads",
+      "title": "The Age of Virtual Threads - Pressler and Bateman",
+      "channel": "Devoxx",
+      "duration": "~50 min",
+      "whyRelevant": "JEP authors explain virtual threads, carriers, and the programming model.",
+      "url": "https://www.youtube.com/watch?v=YQ6EpIk7KgY",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "id": "v-project-loom",
+      "section": "virtual-threads",
+      "title": "Project Loom: Modern Scalable Concurrency - Ron Pressler",
+      "channel": "ChariotSolutions",
+      "duration": "~50 min",
+      "whyRelevant": "Mount/unmount mental model and why blocking style can scale.",
+      "url": "https://www.youtube.com/watch?v=EO9oMiL1fFo",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "id": "v-continuations",
+      "section": "virtual-threads",
+      "title": "Continuations Under the Covers - Ron Pressler (JVMLS)",
+      "channel": "Java",
+      "duration": "~40 min",
+      "whyRelevant": "Deeper internals once the carrier model clicks. Advanced.",
+      "url": "https://www.youtube.com/watch?v=6nRS6UiN7X0",
+      "verifiedAt": "2026-12-13"
+    }
+  ]
+}

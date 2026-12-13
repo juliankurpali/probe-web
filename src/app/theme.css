@@ -1,0 +1,18 @@
+:root {
+  --bg: #f7f7f4;
+  --ink: #141413;
+  --accent: #f54e00;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
