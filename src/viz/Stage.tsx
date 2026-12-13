@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { buildHappensBefore, programOrderEdges } from "../model/happensBefore.ts";
 import { buildTrace, type Snapshot } from "../model/trace.ts";
-import type { Action, Program, Witness } from "../model/types.ts";
+import type { Program, Witness } from "../model/types.ts";
+import { phraseForAction, stalePhrase } from "./phrases.ts";
 import { snapshotDescription, staleOnSnapshot } from "./stale.ts";
 import styles from "./Stage.module.css";
 
@@ -45,7 +46,7 @@ export function Stage({
           Memory
         </button>
       </div>
-      <div className={styles.stage} role="img" aria-label={desc} data-stale={stale.length > 0}>
+      <div className={styles.stage} role="region" aria-label={desc} data-stale={stale.length > 0}>
         <div className={styles.grid} data-tab={tab}>
           <Lane
             program={program}
@@ -79,7 +80,7 @@ export function Stage({
                   <span className={styles.mark} aria-hidden="true" />
                 ) : null}
                 {k} = {v}
-                {stale.includes(k) ? " (stale read)" : ""}
+                {stale.includes(k) ? ` (${stalePhrase(k)})` : ""}
               </div>
             ))}
           </div>
@@ -124,7 +125,7 @@ function Lane({
           data-current={action.id === currentId}
           data-done={done.has(action.id) && action.id !== currentId}
         >
-          {label(action, snap)}
+          {phraseForAction(action, snap?.observed ?? {})}
           {po.some((e) => e.from === action.id) ? <div className={styles.po}>program order ↓</div> : null}
         </div>
       ))}
@@ -132,24 +133,3 @@ function Lane({
   );
 }
 
-function label(action: Action, snap: Snapshot | undefined): string {
-  const seen = snap?.observed[action.id];
-  switch (action.kind) {
-    case "read":
-      return seen === undefined ? `read ${action.target}` : `read ${action.target} = ${seen}`;
-    case "write":
-      return `write ${action.target}`;
-    case "cas":
-      return `atomic ${action.target}`;
-    case "print":
-      return `print ${action.label}`;
-    case "lock":
-      return `lock ${action.monitor}`;
-    case "unlock":
-      return `unlock ${action.monitor}`;
-    case "start":
-      return `start ${action.child}`;
-    case "join":
-      return `join ${action.child}`;
-  }
-}

@@ -87,7 +87,7 @@ export function SceneRunner() {
           {program && witness ? (
             <Stage program={program} witness={witness} step={step} showPo={showPo} />
           ) : (
-            <div className={styles.stage} role="img" aria-label="Empty stage. No thread actions yet.">
+            <div className={styles.stage} role="region" aria-label="Empty stage. No thread actions yet.">
               <p>Pick a step to start the run.</p>
             </div>
           )}

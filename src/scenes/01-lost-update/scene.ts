@@ -6,6 +6,7 @@ export const lostUpdateMeta: SceneMeta = {
   title: "Lost update",
   question: "Two threads each add 1 to a counter. Why can the total be short?",
   brokenProgram: "broken",
+  failOutcome: "count=1",
   fixedProgram: "atomic",
   variants: ["volatile", "synced", "three"],
   expected: [

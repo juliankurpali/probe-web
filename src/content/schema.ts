@@ -6,6 +6,7 @@ export const SceneSchema = z.object({
   title: z.string().min(3).max(60),
   question: z.string().min(10).max(160),
   brokenProgram: z.string(),
+  failOutcome: z.string().min(1),
   fixedProgram: z.string().optional(),
   variants: z.array(z.string()).default([]),
   expected: z.array(

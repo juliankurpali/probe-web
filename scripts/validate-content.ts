@@ -90,9 +90,9 @@ for (const bundle of bundles) {
   const broken = bundle.programs[meta.brokenProgram];
   if (broken) {
     const got = new Set(outcomeList(enumerateOutcomes(broken)));
-    const failOut =
-      meta.id === "01-lost-update" ? "count=1" : "r1=1,r2=0";
-    if (!got.has(failOut)) fail(`${meta.id}: broken program missing ${failOut}`);
+    if (!got.has(meta.failOutcome)) {
+      fail(`${meta.id}: broken program missing failOutcome ${meta.failOutcome}`);
+    }
   }
   for (const pred of meta.predictions) {
     const tempting = pred.candidates.some((c) => !c.correct);

@@ -6,6 +6,7 @@ export const visibilityMeta: SceneMeta = {
   title: "Visibility",
   question: "A worker loop never stops after the main thread sets a flag. Why?",
   brokenProgram: "broken",
+  failOutcome: "r1=1,r2=0",
   fixedProgram: "volatile",
   variants: ["synced"],
   expected: [

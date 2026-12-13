@@ -28,7 +28,7 @@ export function Apply({ scene }: { scene: SceneDef }) {
       bumpFailCount();
       setStageView(
         r.programId,
-        r.counterexample || scene.meta.apply.accept.mustExclude[0] || "",
+        r.counterexample || scene.meta.failOutcome,
         true,
       );
     } else {

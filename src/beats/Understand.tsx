@@ -13,10 +13,7 @@ export function Understand({ scene }: { scene: SceneDef }) {
   const pred = scene.meta.predictions.find((p) => p.beat === "understand");
   const [choice, setChoice] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const failOutcome =
-    scene.meta.apply.accept.mustExclude[0] ??
-    scene.meta.expected.find((e) => e.program === scene.meta.brokenProgram)?.mustContain[0] ??
-    "";
+  const failOutcome = scene.meta.failOutcome;
   const copy = copyForBeat(scene.copy, "understand");
   const picked = pred?.candidates.find((c) => c.outcome === choice);
   const reveal = saved && step > 0;

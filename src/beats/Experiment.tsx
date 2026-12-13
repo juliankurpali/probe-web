@@ -13,9 +13,7 @@ export function Experiment({ scene }: { scene: SceneDef }) {
   const playing = useSession((s) => s.playing);
   const setStageView = useSession((s) => s.setStageView);
   const program = scene.programs[scene.meta.brokenProgram]!;
-  const defaultOutcome =
-    scene.meta.apply.accept.mustExclude[0] ??
-    scene.meta.verify.breakIt.target;
+  const defaultOutcome = scene.meta.failOutcome;
   const [outcome, setOutcome] = useState(defaultOutcome);
   const [note, setNote] = useState<string | null>(null);
   const witness = witnessFor(program, outcome) ?? anyWitness(program);
@@ -96,5 +94,5 @@ function mapPrompt(scene: SceneDef, prompt: string): string {
   if (lower.includes("true") || lower.includes("false")) {
     return scene.meta.verify.breakIt.target;
   }
-  return scene.meta.apply.accept.mustExclude[0] ?? listed[0] ?? "";
+  return scene.meta.failOutcome;
 }
