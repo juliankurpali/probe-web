@@ -4,20 +4,20 @@
 
 .stage {
   position: relative;
-  min-height: 16rem;
-  padding: 0;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid color-mix(in srgb, var(--memory) 40%, transparent);
-  box-shadow: none;
-}
-
-html[data-theme="light"] .stage {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--memory) 35%, transparent);
+  min-height: 22rem;
+  padding: 2rem 1.75rem 1.5rem;
+  color: #f4f0e6;
+  background: #141311;
+  border: none;
+  border-radius: 28px;
+  --ink: #f4f0e6;
+  --paper: transparent;
+  --graphite: #b7b1a6;
+  --chassis: #141311;
 }
 
 .stage[data-fail="true"] {
-  animation: tickRed 600ms var(--ease-move) 1;
+  box-shadow: none;
 }
 
 .bezel {
@@ -106,9 +106,7 @@ html[data-theme="light"] .stage {
   isolation: isolate;
   min-height: 18rem;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--thread-a) 10%, transparent), transparent 42%),
-    var(--paper);
+  background: transparent;
 }
 
 .bench [data-pane="a"] {
@@ -126,13 +124,23 @@ html[data-theme="light"] .stage {
   grid-row: 1;
 }
 
+.bench details {
+  background: transparent;
+  color: #b7b1a6;
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
 .moment {
-  margin: 0;
-  padding: 0.9rem 1rem 1rem;
-  font-size: var(--step-20);
-  font-weight: 700;
-  line-height: 1.35;
-  max-width: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  max-width: 22ch;
+  color: #f4f0e6;
 }
 
 .flight {
@@ -140,17 +148,17 @@ html[data-theme="light"] .stage {
   z-index: 4;
   left: 50%;
   top: 42%;
-  min-width: 2.4rem;
-  height: 2.4rem;
-  padding: 0 0.4rem;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-code);
-  font-weight: 700;
-  font-size: var(--step-18);
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  display: block;
+  border-radius: 0;
+  background: none;
+  color: #f4f0e6;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 3.25rem;
+  letter-spacing: -0.03em;
   pointer-events: none;
   animation: fly-read-t1 720ms var(--ease-move) both;
 }

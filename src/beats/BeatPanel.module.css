@@ -1,7 +1,7 @@
 .panel {
-  padding: 1rem 1.1rem 1.15rem;
-  border: 1px solid color-mix(in srgb, var(--graphite) 38%, transparent);
-  background: var(--paper);
+  padding: 0;
+  border: none;
+  background: transparent;
   color: var(--ink);
   animation: beatIn 420ms var(--ease-move);
 }

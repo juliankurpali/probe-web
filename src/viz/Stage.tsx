@@ -52,9 +52,13 @@ export function Stage({
         ? snap?.observed[currentAction.id]
         : snap?.memory[currentAction.target]
       : undefined;
-  const moment = currentAction
-    ? phraseForAction(currentAction, snap?.observed ?? {})
-    : "Press play. Watch one number move between the threads.";
+  const moment = !currentAction
+    ? "Two threads. One counter."
+    : currentAction.kind === "start"
+      ? `Main starts ${currentAction.child}.`
+      : currentAction.kind === "join"
+        ? `Main waits for ${currentAction.child}.`
+        : phraseForAction(currentAction, snap?.observed ?? {});
 
   return (
     <div className={styles.wrap}>
@@ -100,17 +104,17 @@ export function Stage({
           ) : null}
         </div>
         <p className={styles.moment}>{moment}</p>
-        <details className={styles.schedule}>
-          <summary>Steps in this run</summary>
-          <Counterexample
-            program={program}
-            witness={witness}
-            order={trace.order}
-            step={step}
-            failing={failing}
-          />
-        </details>
       </div>
+      <details className={styles.schedule}>
+        <summary>Steps in this run</summary>
+        <Counterexample
+          program={program}
+          witness={witness}
+          order={trace.order}
+          step={step}
+          failing={failing}
+        />
+      </details>
       <details>
         <summary>Text alternative</summary>
         <p>{desc}</p>

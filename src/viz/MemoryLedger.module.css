@@ -5,28 +5,28 @@
   justify-content: flex-start;
   gap: 0.75rem;
   padding: 0.6rem;
-  background: color-mix(in srgb, var(--memory) 6%, var(--paper));
+  background: transparent;
   min-height: 14rem;
 }
 
 .title {
   margin: 0;
-  font-weight: 700;
-  font-family: var(--font-code);
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  font-family: var(--font-ui);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-size: 0.8rem;
-  color: var(--memory);
+  font-size: 0.72rem;
+  color: #b7b1a6;
 }
 
 .cell {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.2rem;
   padding: 0.75rem 0.6rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  background: var(--paper);
+  border: none;
+  background: transparent;
   box-shadow: none;
   position: relative;
   overflow: hidden;
@@ -60,10 +60,11 @@
 }
 
 .num {
-  font-family: var(--font-code);
-  font-size: 4.5rem;
-  font-weight: 700;
-  line-height: 0.9;
+  font-family: var(--font-display);
+  font-size: 6.5rem;
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
   color: var(--ink);
   display: inline-block;
 }

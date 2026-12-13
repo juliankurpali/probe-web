@@ -1,5 +1,18 @@
 .bar {
-  margin-top: 0.75rem;
+  margin-top: 0.35rem;
+  color: var(--graphite);
+  font-size: var(--step-16);
+}
+
+.bar button {
+  background: transparent;
+  border-color: transparent;
+}
+
+.bar .step {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 
 .row {
