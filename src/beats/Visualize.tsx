@@ -37,9 +37,11 @@ export function Visualize({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Visualize</h2>
-      {copy.split("\n\n").map((p) => (
-        <p key={p.slice(0, 32)}>{p}</p>
-      ))}
+      <div className={panelStyles.prose}>
+        {copy.split("\n\n").map((p) => (
+          <p key={p.slice(0, 32)}>{p}</p>
+        ))}
+      </div>
       <fieldset>
         <legend>Rules</legend>
         {RULES.map((rule) => (

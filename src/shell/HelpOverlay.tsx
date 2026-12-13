@@ -13,7 +13,7 @@ const ROWS: { key: string; action: string }[] = [
   { key: "Enter", action: "Activate the focused control" },
   { key: "Escape", action: "Close an overlay" },
   { key: "?", action: "Open this help overlay" },
-  { key: "1 to 8", action: "On the map, open scene N if it is unlocked" },
+  { key: "1 to 9", action: "On the map, open scene N if it is unlocked" },
 ];
 
 export function HelpOverlay() {

@@ -7,6 +7,10 @@ import { visibilityMeta } from "../scenes/02-visibility/scene.ts";
 import { visibilityPrograms } from "../scenes/02-visibility/programs.ts";
 import { visibilityStory } from "../scenes/02-visibility/story.ts";
 import visibilityCopy from "../scenes/02-visibility/copy.md?raw";
+import { joinReadMeta } from "../scenes/09-join-read/scene.ts";
+import { joinReadPrograms } from "../scenes/09-join-read/programs.ts";
+import { joinReadStory } from "../scenes/09-join-read/story.ts";
+import joinReadCopy from "../scenes/09-join-read/copy.md?raw";
 import type { SceneMeta } from "./schema.ts";
 
 export interface SceneSource {
@@ -41,6 +45,12 @@ export const PILOT_SCENES: SceneDef[] = [
     programs: visibilityPrograms,
     copy: visibilityCopy,
     story: visibilityStory,
+  },
+  {
+    meta: joinReadMeta,
+    programs: joinReadPrograms,
+    copy: joinReadCopy,
+    story: joinReadStory,
   },
 ];
 

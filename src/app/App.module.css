@@ -45,7 +45,7 @@
   border-left: 2px solid var(--memory);
 }
 
-.track[data-track="runtime"] {
+.track[data-track="threads"] {
   color: var(--thread-a);
   border-left-color: var(--thread-a);
 }

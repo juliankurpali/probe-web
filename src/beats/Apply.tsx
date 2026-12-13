@@ -20,9 +20,15 @@ export function Apply({ scene }: { scene: SceneDef }) {
   const progress = useSession((s) => s.progress);
   const start = scene.programs[scene.meta.apply.start];
   const [rows, setRows] = useState(() => (start ? initialRows(start) : []));
+  const [joinFirst, setJoinFirst] = useState(false);
   const [result, setResult] = useState<CheckResult | null>(null);
   const allowed = useMemo(() => new Set(scene.meta.apply.allowedEdits), [scene]);
-  const edits = start ? editsFromRows(rows, start, allowed) : { field: "plain" as const, synchronized: false };
+  const edits =
+    scene.meta.id === "09-join-read"
+      ? { field: "plain" as const, synchronized: joinFirst }
+      : start
+        ? editsFromRows(rows, start, allowed)
+        : { field: "plain" as const, synchronized: false };
   const skippedExperiment = beatState(progress, scene.meta.id as SceneId, "experiment") === null;
 
   const check = () => {
@@ -45,12 +51,25 @@ export function Apply({ scene }: { scene: SceneDef }) {
       {skippedExperiment ? (
         <p>You can start here. Experiment shows the failure in detail if you want it first.</p>
       ) : null}
-      {copyForBeat(scene.copy, "apply")
-        .split("\n\n")
-        .map((p) => (
-          <p key={p.slice(0, 32)}>{p}</p>
-        ))}
-      {start ? (
+      <div className={panelStyles.prose}>
+        {copyForBeat(scene.copy, "apply")
+          .split("\n\n")
+          .map((p) => (
+            <p key={p.slice(0, 32)}>{p}</p>
+          ))}
+      </div>
+      {scene.meta.id === "09-join-read" ? (
+        <p>
+          <label>
+            <input
+              type="checkbox"
+              checked={joinFirst}
+              onChange={(e) => setJoinFirst(e.target.checked)}
+            />{" "}
+            Join the child before main reads value
+          </label>
+        </p>
+      ) : start ? (
         <ProgramEditor program={start} rows={rows} allowed={allowed} onChange={setRows} />
       ) : (
         <p>This scene has no start program.</p>

@@ -1,29 +1,29 @@
 ## Understand
 
-A worker spins while a flag is false. The main thread later sets the flag. In the model those worker reads may still see the initial value.
+A worker spins while a flag is false. Main sets the flag later. In the model, worker reads may still see the initial value.
 
-The model can say a read may be stale. It cannot say the loop never terminates.
+The model can allow a stale read. It cannot promise the loop ends.
 
 The panel titled "What the compiler may do" is a JIT story. It is not model output.
 
-The bench plays a plain-flag run the model allows: r1=1 then r2=0. Skip intro if you want to guess before the stage moves.
+Step a plain-flag run where the worker reads one, then zero. Skip intro if you want to guess first.
 
 ## Visualize
 
-A plain read of the flag may see the initial 0 even after the write exists in the program.
+A plain read of the flag may see zero even after the write appears in the program.
 
-Make the flag volatile. The stale pair `r1=1,r2=0` leaves the outcome set. That is monotonic visibility, not a promise that the loop ends.
+Make the flag volatile. The stale pair leaves the outcome set. That is monotonic visibility, not a promise that the loop stops.
 
 ## Experiment
 
-Step the worker reads. Ask: can the worker read 1 and then 0? With a plain flag, yes. With volatile, no.
+Step the worker reads. Ask whether the worker can read one and then zero. With a plain flag, yes. With volatile, no.
 
 ## Apply
 
-Make the flag visible. You may mark it volatile, or lock the write and both reads.
+Make the flag visible. Mark it volatile, or use one lock on the write and both reads.
 
-The accept set is: never `r1=1,r2=0`. Volatile is the tight fix.
+The accept set is never the stale pair. Volatile is the tight fix.
 
 ## Verify
 
-Predict whether a `Thread.sleep` in the loop makes a plain flag correct. Then take the volatile program and make the smallest change that allows a reversed pair of reads.
+Say whether sleep in the loop makes a plain flag correct. It does not. Then break the volatile program so a reversed read pair returns.

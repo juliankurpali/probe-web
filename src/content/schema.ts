@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const SceneSchema = z.object({
   id: z.string().regex(/^[0-9]{2}-[a-z-]+$/),
-  order: z.number().int().min(1).max(8),
+  order: z.number().int().min(1).max(16),
   title: z.string().min(3).max(60),
   question: z.string().min(10).max(160),
   brokenProgram: z.string(),

@@ -7,6 +7,7 @@ export const SCENE_IDS = [
   "06-atomics-cas",
   "07-safe-publication",
   "08-review",
+  "09-join-read",
 ] as const;
 
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -77,6 +78,12 @@ export const SCENES: readonly SceneMeta[] = [
     order: 8,
     title: "Putting it together",
     canDo: "Find the race in a small service and name the missing edge.",
+  },
+  {
+    id: "09-join-read",
+    order: 9,
+    title: "Join before read",
+    canDo: "Explain why main can print zero if it reads before join.",
   },
 ];
 

@@ -85,7 +85,7 @@ export function onProbeKey(event: KeyboardEvent): void {
 
   const route = parseHash(window.location.hash);
   const onMap = session.screen === "map" || route?.screen === "map";
-  if (onMap && /^[1-8]$/.test(event.key)) {
+  if (onMap && /^[1-9]$/.test(event.key)) {
     const id = SCENE_IDS[Number(event.key) - 1];
     if (!id) return;
     event.preventDefault();

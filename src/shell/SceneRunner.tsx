@@ -11,7 +11,6 @@ import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
 import { topicForScene } from "../topics/index.ts";
-import { SceneIntro } from "./SceneIntro.tsx";
 import { Playback } from "../viz/Playback.tsx";
 import { Stage } from "../viz/Stage.tsx";
 import styles from "./SceneRunner.module.css";
@@ -25,8 +24,6 @@ export function SceneRunner() {
   const stageProgramId = useSession((s) => s.stageProgramId);
   const stageOutcome = useSession((s) => s.stageOutcome);
   const showPo = useSession((s) => s.showPo);
-  const finishBeat = useSession((s) => s.finishBeat);
-  const shiftBeat = useSession((s) => s.shiftBeat);
   const setMaxStep = useSession((s) => s.setMaxStep);
   const advancePlay = useSession((s) => s.advancePlay);
   const scene = sceneById(sceneId);
@@ -67,11 +64,10 @@ export function SceneRunner() {
       </h1>
     </header>
       <BeatBar />
-      <SceneIntro sceneId={sceneId} />
-      {preview ? <p>This scene is locked. Experiment is a read-only preview.</p> : null}
+      {preview ? <p className={styles.preview}>This scene is locked. Experiment is a read-only preview.</p> : null}
 
       <div className={styles.layout}>
-        <div>
+        <div className={styles.copyCol}>
           <div className={`${styles.live} visually-hidden`} aria-live="polite">
             <p>{liveLabel}.</p>
           </div>
@@ -81,19 +77,8 @@ export function SceneRunner() {
           {def && beat === "apply" ? <Apply scene={def} /> : null}
           {def && beat === "verify" ? <Verify scene={def} /> : null}
           {!def ? (
-            <p>This beat is empty. Scene content lands in a later phase.</p>
+            <p className={styles.preview}>This beat is empty. Scene content lands in a later phase.</p>
           ) : null}
-          <div className={styles.bottom}>
-            <button type="button" onClick={() => shiftBeat(-1)} disabled={beat === "understand"}>
-              Previous beat
-            </button>
-            <button type="button" onClick={() => shiftBeat(1)} disabled={beat === "verify"}>
-              Next beat
-            </button>
-            <button type="button" onClick={finishBeat}>
-              Finish beat
-            </button>
-          </div>
         </div>
         <div className={styles.stageCol}>
           {program && witness ? (

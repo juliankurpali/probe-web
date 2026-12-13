@@ -40,7 +40,7 @@ export function Map() {
               <p>{topic.summary}</p>
             </div>
             <ol className={styles.list}>
-              {scenes.map((scene) => {
+              {scenes.map((scene, sceneIndex) => {
                 const i = SCENES.findIndex((s) => s.id === scene.id);
                 const locked = !isUnlocked(progress, scene.id);
                 const complete = sceneProgressOf(progress, scene.id).applyPassed;
@@ -59,7 +59,7 @@ export function Map() {
                     <span className={styles.spine} aria-hidden="true" />
                     <div className={styles.row}>
                       <span className={styles.num} aria-hidden="true">
-                        {String(scene.order).padStart(2, "0")}
+                        {String(sceneIndex + 1).padStart(2, "0")}
                       </span>
                       <span className={styles.mark} aria-hidden="true" />
                       <button
@@ -74,7 +74,7 @@ export function Map() {
                     <p className={styles.canDo}>{scene.canDo}</p>
                     {locked ? (
                       <p className={styles.lockNote}>
-                        Locked until you pass Apply on scene {scene.order - 1}. Open Experiment as a
+                        Locked until you pass Apply on scene {sceneIndex}. Open Experiment as a
                         preview.
                       </p>
                     ) : null}

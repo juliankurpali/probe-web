@@ -48,11 +48,13 @@ export function Experiment({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Experiment</h2>
-      {copyForBeat(scene.copy, "experiment")
-        .split("\n\n")
-        .map((p) => (
-          <p key={p.slice(0, 32)}>{p}</p>
-        ))}
+      <div className={panelStyles.prose}>
+        {copyForBeat(scene.copy, "experiment")
+          .split("\n\n")
+          .map((p) => (
+            <p key={p.slice(0, 32)}>{p}</p>
+          ))}
+      </div>
       <p>
         {scene.meta.verify.explorePrompts.map((prompt) => (
           <button

@@ -3,7 +3,8 @@ import type { Route, Screen } from "../app/routes.ts";
 import { toHash } from "../app/routes.ts";
 import { applyMotionAttr } from "../lib/reducedMotion.ts";
 import { applyThemeAttr } from "../lib/theme.ts";
-import { BEATS, SCENE_IDS, type BeatId, type SceneId } from "../scenes/index.ts";
+import { BEATS, type BeatId, type SceneId } from "../scenes/index.ts";
+import { topicForScene } from "../topics/index.ts";
 import type { IntroState } from "./schema.ts";
 import { writeProgress } from "./persist.ts";
 import {
@@ -85,10 +86,11 @@ function patchScene(
 export { beatState } from "./schema.ts";
 
 export function isUnlocked(progress: StoredProgress, id: SceneId): boolean {
-  if (id === "01-lost-update") return true;
-  const i = SCENE_IDS.indexOf(id);
-  const prev = SCENE_IDS[i - 1];
-  if (!prev) return false;
+  const topic = topicForScene(id);
+  const i = topic.sceneIds.indexOf(id);
+  if (i < 0) return false;
+  if (i === 0) return true;
+  const prev = topic.sceneIds[i - 1]!;
   return sceneProgressOf(progress, prev).applyPassed;
 }
 

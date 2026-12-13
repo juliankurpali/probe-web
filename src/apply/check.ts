@@ -19,6 +19,10 @@ export type CheckResult =
     };
 
 export function programIdForEdits(scene: SceneDef, edits: ApplyEdits): string {
+  if (scene.meta.id === "09-join-read") {
+    if (edits.synchronized) return "fixed";
+    return "broken";
+  }
   if (scene.meta.id === "01-lost-update") {
     if (edits.field === "atomic") return "atomic";
     if (edits.synchronized) return "synced";
@@ -105,6 +109,9 @@ function failReason(scene: SceneDef, programId: string, bad: string): string {
     }
     return "Thread A and Thread B can both read 0 and both write 1. Nothing makes the increment a single step.";
   }
+  if (scene.meta.id === "09-join-read" && bad === "r1=0") {
+    return "Main read before join can still see the initial 0. Join must complete before the read.";
+  }
   if (bad === "r1=1,r2=0") {
     return "A later plain read may still see the initial 0 after an earlier read saw 1. Nothing in synchronization order ties those two reads together.";
   }
@@ -130,6 +137,12 @@ export function javaPreview(scene: SceneDef, edits: ApplyEdits): string {
   if (edits.field === "volatile") return "volatile boolean flag = false;\n// worker: while (!flag) {}\n// main: flag = true;";
   if (edits.synchronized) {
     return "boolean flag = false;\n// worker and main use the same lock around flag accesses";
+  }
+  if (scene.meta.id === "09-join-read") {
+    if (edits.synchronized) {
+      return "t.start();\nt.join();\nint r1 = value; // read after join";
+    }
+    return "t.start();\nint r1 = value; // read before join\nt.join();";
   }
   return "boolean flag = false;\n// worker: while (!flag) {}\n// main: flag = true;";
 }

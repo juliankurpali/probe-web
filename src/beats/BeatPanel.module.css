@@ -1,7 +1,9 @@
 .panel {
   padding: 1rem 1.1rem 1.15rem;
   border: 1px solid color-mix(in srgb, var(--graphite) 38%, transparent);
-  background: color-mix(in srgb, var(--paper) 94%, var(--chassis));
+  background: var(--paper);
+  color: var(--ink);
+  animation: beatIn 420ms var(--ease-move);
 }
 
 .panel h2 {
@@ -15,4 +17,27 @@
 
 .panel h2 + p {
   margin-top: 0;
+}
+
+.prose p {
+  margin: 0 0 0.85rem;
+  line-height: 1.65;
+  max-width: 62ch;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+@keyframes beatIn {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+html[data-motion="reduced"] .panel {
+  animation: none;
 }

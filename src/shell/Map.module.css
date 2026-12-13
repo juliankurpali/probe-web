@@ -13,9 +13,27 @@
   margin: 0 0 2rem;
   padding: 0 0 0 0.85rem;
   border-left: 3px solid var(--track-accent);
+  animation: trackIn 520ms var(--ease-move) both;
 }
 
-.track[data-track="runtime"] {
+.track:nth-of-type(2) {
+  animation-delay: 140ms;
+}
+
+@keyframes trackIn {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+html[data-motion="reduced"] .track {
+  animation: none;
+}
+
+.track[data-track="threads"] {
   --track-accent: var(--thread-a);
 }
 
@@ -192,7 +210,7 @@
   background: color-mix(in srgb, var(--chassis) 65%, var(--paper));
 }
 
-.planned[data-track="runtime"] {
+.planned[data-track="threads"] {
   border-left: 3px solid var(--thread-a);
 }
 

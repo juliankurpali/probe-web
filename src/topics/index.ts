@@ -1,6 +1,6 @@
 import { SCENE_IDS, SCENES, type SceneId, type SceneMeta } from "../scenes/index.ts";
 
-export type TopicId = "jmm" | "runtime" | "io";
+export type TopicId = "jmm" | "threads" | "io";
 
 export interface TopicMeta {
   id: TopicId;
@@ -10,6 +10,8 @@ export interface TopicMeta {
   sceneIds: readonly SceneId[];
 }
 
+const JMM_SCENES = SCENE_IDS.filter((id) => id !== "09-join-read");
+
 /** Presentation registry for map and chrome. Add topics here; scenes stay in `scenes/`. */
 export const TOPICS: readonly TopicMeta[] = [
   {
@@ -18,14 +20,14 @@ export const TOPICS: readonly TopicMeta[] = [
     summary:
       "Eight scenes on lost updates, visibility, volatile, monitors, atomics, and publication.",
     status: "active",
-    sceneIds: SCENE_IDS,
+    sceneIds: JMM_SCENES,
   },
   {
-    id: "runtime",
-    title: "Runtime and scheduling",
-    summary: "Thread pools, backpressure, and graceful shutdown. Not built yet.",
-    status: "planned",
-    sceneIds: [],
+    id: "threads",
+    title: "Thread lifecycle",
+    summary: "Start, join, and what main may see while a child thread is still running.",
+    status: "active",
+    sceneIds: ["09-join-read"],
   },
   {
     id: "io",

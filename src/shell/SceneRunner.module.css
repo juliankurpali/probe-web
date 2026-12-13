@@ -2,7 +2,7 @@
   --track-accent: var(--memory);
 }
 
-.run[data-track="runtime"] {
+.run[data-track="threads"] {
   --track-accent: var(--thread-a);
 }
 

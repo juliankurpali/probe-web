@@ -10,6 +10,9 @@ import { lostUpdateStory } from "../src/scenes/01-lost-update/story.ts";
 import { visibilityMeta } from "../src/scenes/02-visibility/scene.ts";
 import { visibilityPrograms } from "../src/scenes/02-visibility/programs.ts";
 import { visibilityStory } from "../src/scenes/02-visibility/story.ts";
+import { joinReadMeta } from "../src/scenes/09-join-read/scene.ts";
+import { joinReadPrograms } from "../src/scenes/09-join-read/programs.ts";
+import { joinReadStory } from "../src/scenes/09-join-read/story.ts";
 import type { Program } from "../src/model/types.ts";
 
 const errors: string[] = [];
@@ -60,6 +63,12 @@ const bundles: Bundle[] = [
     programs: visibilityPrograms,
     copyPath: "src/scenes/02-visibility/copy.md",
     story: visibilityStory,
+  },
+  {
+    meta: joinReadMeta,
+    programs: joinReadPrograms,
+    copyPath: "src/scenes/09-join-read/copy.md",
+    story: joinReadStory,
   },
 ];
 
@@ -144,6 +153,9 @@ function editsFor(sceneId: string, programId: string): ApplyEdits {
   if (programId === "atomic") return { field: "atomic", synchronized: false };
   if (programId === "synced") return { field: "plain", synchronized: true };
   if (programId === "volatile") return { field: "volatile", synchronized: false };
+  if (sceneId === "09-join-read" && programId === "fixed") {
+    return { field: "plain", synchronized: true };
+  }
   void sceneId;
   return { field: "plain", synchronized: false };
 }

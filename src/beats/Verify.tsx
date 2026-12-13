@@ -43,11 +43,13 @@ export function Verify({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Verify</h2>
-      {copyForBeat(scene.copy, "verify")
-        .split("\n\n")
-        .map((p) => (
-          <p key={p.slice(0, 32)}>{p}</p>
-        ))}
+      <div className={panelStyles.prose}>
+        {copyForBeat(scene.copy, "verify")
+          .split("\n\n")
+          .map((p) => (
+            <p key={p.slice(0, 32)}>{p}</p>
+          ))}
+      </div>
       {pred ? (
         <fieldset>
           <legend>{pred.prompt}</legend>
