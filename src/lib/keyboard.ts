@@ -10,28 +10,15 @@ function typing(target: EventTarget | null): boolean {
 
 export function onProbeKey(event: KeyboardEvent): void {
   const session = useSession.getState();
-  if (event.key === "Escape") {
-    if (session.helpOpen) {
-      event.preventDefault();
-      session.setHelp(false);
-      return;
-    }
-    if (session.introOpen) {
-      event.preventDefault();
-      session.setIntro(false);
-      return;
-    }
+  if (event.key === "Escape" && session.introOpen) {
+    event.preventDefault();
+    session.setIntro(false);
+    return;
   }
 
   if (typing(event.target)) return;
 
-  if (event.key === "?" || (event.key === "/" && event.shiftKey)) {
-    event.preventDefault();
-    session.setHelp(!session.helpOpen);
-    return;
-  }
-
-  if (session.helpOpen || session.introOpen) return;
+  if (session.introOpen) return;
 
   if (event.key === " " && session.screen === "scene") {
     event.preventDefault();

@@ -22,7 +22,6 @@ export interface SessionState {
   beat: BeatId;
   step: number;
   playing: boolean;
-  helpOpen: boolean;
   introOpen: boolean;
   notice: string | null;
   persistable: boolean;
@@ -48,7 +47,6 @@ interface SessionActions {
   replayStage: () => void;
   markIntro: (sceneId: SceneId, state: IntroState) => void;
   finishBeat: () => void;
-  setHelp: (open: boolean) => void;
   setIntro: (open: boolean) => void;
   setMotion: (motion: StoredProgress["settings"]["motion"]) => void;
   setTheme: (theme: StoredProgress["settings"]["theme"]) => void;
@@ -107,7 +105,6 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
   beat: "understand",
   step: 0,
   playing: false,
-  helpOpen: false,
   introOpen: false,
   notice: null,
   persistable: true,
@@ -209,7 +206,6 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
     set({ progress: persist(next, persistable) });
   },
 
-  setHelp: (helpOpen) => set({ helpOpen }),
   setIntro: (introOpen) => set({ introOpen }),
 
   setMotion: (motion) => {

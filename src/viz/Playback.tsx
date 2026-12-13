@@ -12,8 +12,13 @@ export function Playback({ nextThread }: { nextThread?: string | undefined }) {
   return (
     <div className={styles.bar}>
       <p>
-        Step {step}. {playing ? "Playing." : "Paused."}
-        {nextThread ? ` Thread ${nextThread} is next.` : step > 0 ? " This run is finished." : ""}
+        Step {step}
+        <span className={styles.state}>{playing ? "Playing" : "Paused"}</span>
+        {nextThread ? (
+          <span className={styles.state}>Thread {nextThread} is next</span>
+        ) : step > 0 ? (
+          <span className={styles.state}>This run is finished</span>
+        ) : null}
       </p>
       <div className={styles.row}>
         <button type="button" className={styles.step} data-thread={nextThread} onClick={() => stepBy(1)}>

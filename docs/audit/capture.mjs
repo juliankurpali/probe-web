@@ -11,7 +11,7 @@ const themes = ["light", "dark"];
 const base = process.env.AUDIT_BASE ?? "http://127.0.0.1:4173";
 const screens = [
   { id: "map", go: async (p) => p.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click() },
-  { id: "settings", go: async (p) => p.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open settings" }).click() },
+  { id: "settings", go: async (p) => p.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Settings" }).click() },
   { id: "understand", go: async (p) => p.goto(base + "/#/scene/01-lost-update/understand") },
   { id: "visualize", go: async (p) => p.goto(base + "/#/scene/01-lost-update/visualize") },
   { id: "experiment", go: async (p) => p.goto(base + "/#/scene/01-lost-update/experiment") },
@@ -28,12 +28,12 @@ async function boot(page) {
 }
 
 async function setTheme(page, theme) {
-  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Theme").selectOption(theme);
 }
 
 async function setMotion(page, motion) {
-  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Motion").selectOption(motion);
 }
 

@@ -26,7 +26,7 @@ test.describe("shell", () => {
     await page.reload();
     await expect(page.getByRole("heading", { name: "Topics" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Open settings" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
     await axeOk(page);
 

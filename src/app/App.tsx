@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { HelpOverlay } from "../shell/HelpOverlay.tsx";
 import { Intro } from "../shell/Intro.tsx";
 import { SceneRunner } from "../shell/SceneRunner.tsx";
 import { TopicIntro } from "../shell/TopicIntro.tsx";
@@ -31,7 +30,6 @@ export function App() {
   const go = useSession((s) => s.go);
   const hydrate = useSession((s) => s.hydrate);
   const dismissNotice = useSession((s) => s.dismissNotice);
-  const setHelp = useSession((s) => s.setHelp);
   const activeTopic = screen === "scene" ? topicForScene(sceneId) : null;
 
   useEffect(() => {
@@ -96,10 +94,7 @@ export function App() {
             Topics
           </button>
           <button type="button" onClick={() => go({ screen: "settings" })}>
-            Open settings
-          </button>
-          <button type="button" onClick={() => setHelp(true)}>
-            Open help
+            Settings
           </button>
         </nav>
       </header>
@@ -119,7 +114,6 @@ export function App() {
         {screen === "scene" ? <SceneRunner /> : null}
         {screen === "settings" ? <Settings /> : null}
       </main>
-      <HelpOverlay />
       {introOpen ? <Intro asDialog /> : null}
     </>
   );

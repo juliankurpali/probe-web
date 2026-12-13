@@ -8,7 +8,6 @@ export function TopicPicker() {
   return (
     <section className={styles.wrap}>
       <h1>Topics</h1>
-      <p className={styles.lead}>Open a topic. You get a short setup, then the lessons that are actually built.</p>
       <ul className={styles.list}>
         {activeTopics().map((topic) => (
           <li key={topic.id}>

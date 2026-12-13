@@ -1,7 +1,15 @@
 .bar {
-  margin-top: 0.35rem;
+  margin-top: 0.85rem;
   color: var(--graphite);
   font-size: var(--step-16);
+}
+
+.bar p {
+  margin: 0 0 0.45rem;
+}
+
+.state {
+  margin-left: 0.75rem;
 }
 
 .bar button {

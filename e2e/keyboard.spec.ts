@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("keyboard path: scene beats, reset, help, map digits", async ({ page }) => {
+test("keyboard path: scene beats, reset, map digits", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start with scene 1" }).click();
   await expect(page.getByRole("heading", { name: "Understand" })).toBeVisible();
@@ -21,11 +21,6 @@ test("keyboard path: scene beats, reset, help, map digits", async ({ page }) => 
   await expect(page.getByText(/Step 0/)).toBeVisible();
   await page.keyboard.press("End");
   await expect(page.getByText(/Step 0/)).not.toBeVisible();
-
-  await page.keyboard.press("?");
-  await expect(page.getByRole("dialog", { name: "Keys" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Keys" })).toHaveCount(0);
 
   await page.goto("/#/topic/jmm/scenes");
   await page.keyboard.press("1");

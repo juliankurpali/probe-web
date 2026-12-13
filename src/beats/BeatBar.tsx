@@ -1,4 +1,3 @@
-import { BEAT_LABELS, BEATS } from "../scenes/index.ts";
 import { SceneIntro } from "../shell/SceneIntro.tsx";
 import { topicForScene } from "../topics/index.ts";
 import { useSession } from "../progress/store.ts";
@@ -10,20 +9,12 @@ export function BeatBar() {
   const shiftBeat = useSession((s) => s.shiftBeat);
   const finishBeat = useSession((s) => s.finishBeat);
   const go = useSession((s) => s.go);
-  const index = BEATS.indexOf(beat);
   const topic = topicForScene(sceneId);
 
   return (
     <footer className={styles.wrap}>
-      <p className={styles.meta}>
-        <span className={styles.topic}>{topic.title}</span>
-        <span aria-hidden="true">
-          {" "}
-          · Page {index + 1} of {BEATS.length} · {BEAT_LABELS[beat]}
-        </span>
-      </p>
       {beat === "understand" ? <SceneIntro sceneId={sceneId} /> : null}
-      <button type="button" onClick={() => go({ screen: "topic-scenes", topicId: topic.id })}>
+      <button type="button" className={styles.back} onClick={() => go({ screen: "topic-scenes", topicId: topic.id })}>
         Back to scenes
       </button>
       <div className={styles.nav}>

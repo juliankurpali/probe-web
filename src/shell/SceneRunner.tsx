@@ -9,7 +9,7 @@ import { sceneDef } from "../content/catalog.ts";
 import { buildTrace } from "../model/trace.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
-import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
+import { BEAT_LABELS, BEATS, sceneById } from "../scenes/index.ts";
 import { lessonGoal } from "../beats/lessonGoals.ts";
 import { effectiveMotion } from "../lib/reducedMotion.ts";
 import { topicForScene } from "../topics/index.ts";
@@ -109,10 +109,10 @@ export function SceneRunner() {
   return (
     <section className={styles.run} data-track={topic.id}>
       <header className={styles.head}>
-        <h1 className={styles.title}>
-          {scene.title}
-        </h1>
-        <p className={styles.pageLabel}>{BEAT_LABELS[beat]}</p>
+        <h1 className={styles.title}>{scene.title}</h1>
+        <p className={styles.pageLabel}>
+          Page {BEATS.indexOf(beat) + 1} of {BEATS.length}
+        </p>
         {lessonGoal(sceneId, beat) ? <p className={styles.goal}>{lessonGoal(sceneId, beat)}</p> : null}
       </header>
 

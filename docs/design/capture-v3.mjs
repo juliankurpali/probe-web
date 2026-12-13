@@ -26,7 +26,7 @@ for (const shot of shots) {
   const skip = page.getByRole("button", { name: "Skip intro" });
   if (await skip.isVisible().catch(() => false)) await skip.click();
   if (shot.theme === "dark") {
-    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open settings" }).click();
+    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Settings" }).click();
     await page.getByLabel("Theme").selectOption("dark");
   }
   await page.goto(base + shot.hash);
