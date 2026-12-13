@@ -3,6 +3,7 @@ import { producesTarget, type ApplyEdits } from "../apply/check.ts";
 import type { SceneDef } from "../content/catalog.ts";
 import { copyForBeat } from "../content/markdown.ts";
 import { useSession } from "../progress/store.ts";
+import panelStyles from "./BeatPanel.module.css";
 
 export function Verify({ scene }: { scene: SceneDef }) {
   const savePrediction = useSession((s) => s.savePrediction);
@@ -40,7 +41,7 @@ export function Verify({ scene }: { scene: SceneDef }) {
   };
 
   return (
-    <div>
+    <div className={panelStyles.panel}>
       <h2>Verify</h2>
       {copyForBeat(scene.copy, "verify")
         .split("\n\n")

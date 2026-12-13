@@ -8,6 +8,7 @@ import type { SceneDef } from "../content/catalog.ts";
 import { copyForBeat } from "../content/markdown.ts";
 import { beatState, useSession } from "../progress/store.ts";
 import type { SceneId } from "../scenes/index.ts";
+import panelStyles from "./BeatPanel.module.css";
 
 export function Apply({ scene }: { scene: SceneDef }) {
   const failCount = useSession((s) => s.failCount);
@@ -39,7 +40,7 @@ export function Apply({ scene }: { scene: SceneDef }) {
   };
 
   return (
-    <div>
+    <div className={panelStyles.panel}>
       <h2>Apply</h2>
       {skippedExperiment ? (
         <p>You can start here. Experiment shows the failure in detail if you want it first.</p>

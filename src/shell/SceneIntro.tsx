@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { effectiveMotion } from "../lib/reducedMotion.ts";
 import { useSession } from "../progress/store.ts";
 import type { SceneId } from "../scenes/index.ts";
+import styles from "./SceneIntro.module.css";
 
 export function SceneIntro({ sceneId }: { sceneId: SceneId }) {
   const intro = useSession((s) => s.progress.intros[sceneId]);
@@ -21,7 +22,7 @@ export function SceneIntro({ sceneId }: { sceneId: SceneId }) {
   }, [beat, intro?.seen, markIntro, reduced, replayStage, sceneId]);
 
   return (
-    <p>
+    <p className={styles.row}>
       <button
         type="button"
         onClick={() => {

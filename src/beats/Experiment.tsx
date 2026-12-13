@@ -4,6 +4,7 @@ import { copyForBeat } from "../content/markdown.ts";
 import { buildTrace } from "../model/trace.ts";
 import { anyWitness, witnessFor } from "../model/witness.ts";
 import { useSession } from "../progress/store.ts";
+import panelStyles from "./BeatPanel.module.css";
 
 export function Experiment({ scene }: { scene: SceneDef }) {
   const step = useSession((s) => s.step);
@@ -45,7 +46,7 @@ export function Experiment({ scene }: { scene: SceneDef }) {
   };
 
   return (
-    <div>
+    <div className={panelStyles.panel}>
       <h2>Experiment</h2>
       {copyForBeat(scene.copy, "experiment")
         .split("\n\n")

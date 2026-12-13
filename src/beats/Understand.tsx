@@ -4,6 +4,7 @@ import type { SceneDef } from "../content/catalog.ts";
 import { copyForBeat } from "../content/markdown.ts";
 import { useSession } from "../progress/store.ts";
 import { JitPanel } from "../viz/JitPanel.tsx";
+import panelStyles from "./BeatPanel.module.css";
 
 export function Understand({ scene }: { scene: SceneDef }) {
   const step = useSession((s) => s.step);
@@ -23,7 +24,7 @@ export function Understand({ scene }: { scene: SceneDef }) {
   }, [scene, failOutcome, setStageView]);
 
   return (
-    <div>
+    <div className={panelStyles.panel}>
       <h2>Understand</h2>
       <p>{scene.meta.question}</p>
       {copy.split("\n\n").map((p) => (

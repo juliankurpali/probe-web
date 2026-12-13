@@ -5,6 +5,7 @@ import { enumerateOutcomes, outcomeList } from "../model/enumerate.ts";
 import { RULES } from "../model/rules.ts";
 import { anyWitness } from "../model/witness.ts";
 import { useSession } from "../progress/store.ts";
+import panelStyles from "./BeatPanel.module.css";
 
 export function Visualize({ scene }: { scene: SceneDef }) {
   const setStageView = useSession((s) => s.setStageView);
@@ -34,7 +35,7 @@ export function Visualize({ scene }: { scene: SceneDef }) {
   }, [program, programId, on.po, setStageView]);
 
   return (
-    <div>
+    <div className={panelStyles.panel}>
       <h2>Visualize</h2>
       {copy.split("\n\n").map((p) => (
         <p key={p.slice(0, 32)}>{p}</p>

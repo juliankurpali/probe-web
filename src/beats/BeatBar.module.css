@@ -1,48 +1,182 @@
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  align-items: center;
+.wrap {
+  margin: 0 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--memory) 30%, transparent);
+  background: color-mix(in srgb, var(--paper) 88%, var(--chassis));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
   position: sticky;
   top: 0;
-  background: color-mix(in srgb, var(--chassis) 94%, var(--paper));
-  padding: 0.45rem 0.5rem;
-  margin: 0 -0.5rem 0.75rem;
-  z-index: 2;
-  border: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+  z-index: 3;
 }
 
-.beat {
-  border: none;
-  border-bottom: 3px solid transparent;
-  background: none;
-  padding: 0.4rem 0.15rem;
+.rail {
+  padding: 0.65rem 0.5rem 0.5rem;
+  position: relative;
+}
+
+.spine {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 1.65rem;
+  height: 2px;
+  background: color-mix(in srgb, var(--graphite) 55%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spineFill {
+  display: block;
+  height: 100%;
+  background: var(--hb);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--hb) 50%, transparent);
+  transition: width var(--dur-route) var(--ease-move);
+}
+
+.steps {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.35rem;
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.step {
+  flex: 1 1 0;
+  min-width: 5.75rem;
+  scroll-snap-align: start;
+}
+
+.slot {
+  width: 100%;
   min-height: 44px;
+  padding: 0.45rem 0.35rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--graphite) 45%, transparent);
+  background: var(--chassis);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  text-align: center;
+  position: relative;
+  transition:
+    border-color var(--dur-step) var(--ease-move),
+    box-shadow var(--dur-step) var(--ease-move);
 }
 
-.beat[data-current="true"] {
-  border-bottom-color: var(--memory);
+.slot[data-current="true"] {
+  border-color: var(--memory);
+  box-shadow: 0 0 16px var(--glow);
+}
+
+.slot[data-done="true"]:not([data-current="true"]) {
+  border-color: color-mix(in srgb, var(--memory) 45%, transparent);
+}
+
+.idx {
+  font-family: var(--font-code);
+  font-size: var(--step-16);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.name {
+  font-weight: 700;
+  font-size: var(--step-16);
+  line-height: 1.15;
+}
+
+.verb {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.slot[data-current="true"] .verb {
   color: var(--memory);
 }
 
-.dot {
-  display: inline-block;
+.led {
   width: 0.45rem;
   height: 0.45rem;
-  margin-right: 0.35rem;
-  border: 1px solid var(--ink);
   border-radius: 50%;
-  vertical-align: middle;
+  border: 1px solid var(--ink);
+  margin-top: 0.15rem;
 }
 
-.beat[data-done="true"] .dot {
+.slot[data-done="true"] .led {
   background: var(--memory);
   border-color: var(--memory);
 }
 
+.slot[data-current="true"] .led {
+  background: var(--thread-a);
+  border-color: var(--thread-a);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--thread-a) 60%, transparent);
+}
+
 .note {
-  flex-basis: 100%;
-  margin: 0.25rem 0 0;
+  margin: 0.55rem 0.35rem 0;
   color: var(--graphite);
   font-size: var(--step-16);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-top: 1px solid color-mix(in srgb, var(--graphite) 40%, transparent);
+}
+
+.beatNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.finish {
+  border-color: var(--memory);
+}
+
+html[data-motion="reduced"] .spineFill {
+  transition-duration: 120ms;
+}
+
+@media (max-width: 719px) {
+  .steps {
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .step {
+    min-width: 6.5rem;
+  }
+
+  .name {
+    font-size: 0.9rem;
+  }
+
+  .tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .beatNav {
+    margin-left: 0;
+    justify-content: stretch;
+  }
+
+  .beatNav button {
+    flex: 1 1 auto;
+  }
 }

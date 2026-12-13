@@ -46,11 +46,18 @@
   margin-top: 0.75rem;
 }
 
-.bottom {
+.copyCol {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.preview {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid var(--thread-b);
+  background: color-mix(in srgb, var(--thread-b) 8%, var(--paper));
+  font-size: var(--step-16);
 }
 
 .live {
@@ -83,7 +90,7 @@
     position: static;
   }
 
-  .layout > div:first-child {
+  .copyCol {
     padding-bottom: 5.5rem;
   }
 }
