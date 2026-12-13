@@ -10,13 +10,7 @@ Static Vite `dist`. No environment variables.
 
 On Render: New Blueprint, pick this GitHub repo. `render.yaml` runs `npm ci && npm run build`, publishes `dist`, and rewrites unknown paths to `index.html`.
 
-## Archive
-
-The SwiftUI iOS app and Spring backend were removed from `~/Desktop/ProgrammingApp` on branch `redesign/web-start`. Restore from:
-
-- Git tag `archive/swiftui-and-spring-final`
-- Mirror clone `~/Desktop/ProgrammingApp.mirror.git`
-- Zip `~/Desktop/ProgrammingApp-backup-2026-12-13.zip`
+## Reference
 
 Narrative and JSON copies used for the JMM chapter live in `content-source/archive/`. They are reference only.
 
