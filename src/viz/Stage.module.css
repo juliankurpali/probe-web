@@ -3,8 +3,8 @@
   padding: 0.75rem;
   min-height: 12rem;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--graphite) 18%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--graphite) 18%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
   background-size: 12px 12px;
   background-color: var(--paper);
 }

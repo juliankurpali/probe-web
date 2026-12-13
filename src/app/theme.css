@@ -6,6 +6,10 @@
   --thread-a: #2b5fd9;
   --thread-b: #c9742a;
   --stale: #b3261e;
+  --hb: #1f4e79;
+  --grid: color-mix(in srgb, var(--graphite) 22%, transparent);
+  --ledger: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  --cache: color-mix(in srgb, var(--thread-a) 10%, var(--paper));
   --ease-move: cubic-bezier(0.2, 0, 0, 1);
   --dur: 200ms;
   --font-ui: "Atkinson Hyperlegible", system-ui, sans-serif;
@@ -26,6 +30,10 @@
   --thread-a: #7aa6ff;
   --thread-b: #f0a662;
   --stale: #ff8a80;
+  --hb: #9ec5ff;
+  --grid: color-mix(in srgb, var(--graphite) 35%, transparent);
+  --ledger: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --cache: color-mix(in srgb, var(--thread-a) 16%, var(--paper));
 }
 
 html,
