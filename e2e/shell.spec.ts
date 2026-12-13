@@ -7,25 +7,24 @@ async function axeOk(page: Page) {
 }
 
 test.describe("shell", () => {
-  test("intro, map, empty scene, beats, reload, export import", async ({ page }) => {
+  test("intro, topics, empty scene, beats, reload, export import", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Probe" })).toBeVisible();
     await axeOk(page);
 
     await page.getByRole("button", { name: "Start with scene 1" }).click();
-    await expect(page.getByText("Scene 1: Lost update")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Lost update", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Understand" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Next beat" }).click();
+    await page.getByRole("button", { name: "Next page" }).click();
     await expect(page.getByRole("heading", { name: "Visualize" })).toBeVisible();
-    await page.getByRole("button", { name: "Finish beat" }).click();
 
-    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click();
-    await expect(page.getByRole("heading", { name: "Chapter map" })).toBeVisible();
+    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Topics" }).click();
+    await expect(page.getByRole("heading", { name: "Topics" })).toBeVisible();
     await axeOk(page);
 
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Chapter map" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Topics" })).toBeVisible();
 
     await page.getByRole("button", { name: "Open settings" }).click();
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
@@ -43,17 +42,16 @@ test.describe("shell", () => {
 
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles(path!);
-    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click();
-    await expect(page.getByRole("heading", { name: "Chapter map" })).toBeVisible();
+    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Topics" }).click();
+    await expect(page.getByRole("heading", { name: "Topics" })).toBeVisible();
   });
 
-  test("screenshot the map shell", async ({ page }, info) => {
+  test("screenshot the topics shell", async ({ page }, info) => {
     test.skip(info.project.name !== "chromium");
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Start with scene 1" }).click();
-    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click();
-    await expect(page.getByRole("heading", { name: "Chapter map" })).toBeVisible();
+    await page.getByRole("button", { name: "Browse topics" }).click();
+    await expect(page.getByRole("heading", { name: "Topics" })).toBeVisible();
     await page.screenshot({
       path: "test-results/probe-web-shell.png",
       fullPage: true,

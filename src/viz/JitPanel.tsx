@@ -15,10 +15,10 @@ export function JitPanel() {
         loop, then <code>while (true)</code>.
       </p>
       <div className={styles.split} data-reduced={reduced}>
-        <pre>
+        <pre tabIndex={0}>
           <code>while (!flag) {"{}"}</code>
         </pre>
-        <pre className={styles.rewritten}>
+        <pre className={styles.rewritten} tabIndex={0}>
           <code>if (!flag) while (true) {"{}"}</code>
         </pre>
       </div>

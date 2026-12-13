@@ -13,19 +13,26 @@ async function startScene1(page: Page) {
   await page.getByRole("button", { name: "Skip intro" }).click();
 }
 
+async function nextPages(page: Page, count: number) {
+  for (let i = 0; i < count; i++) {
+    await page.getByRole("button", { name: "Next page" }).click();
+  }
+}
+
 test.describe("scene 1 path", () => {
   test("understand prediction then return to the map", async ({ page }) => {
     await startScene1(page);
     await axeOk(page);
     await page.getByLabel("count=1").check();
     await page.getByRole("button", { name: "Save prediction" }).click();
-    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click();
-    await expect(page.getByRole("heading", { name: "Chapter map" })).toBeVisible();
+    await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Topics" }).click();
+    await expect(page.getByRole("heading", { name: "Topics" })).toBeVisible();
   });
 
   test("experiment shows stale emphasis on the lost update", async ({ page }) => {
     await startScene1(page);
-    await page.getByRole("button", { name: "Experiment" }).click();
+    await nextPages(page, 2);
+    await expect(page.getByRole("heading", { name: "Experiment" })).toBeVisible();
     await page.getByRole("button", { name: "Find the run where the final value is 1." }).click();
     let found = false;
     for (let i = 0; i < 40; i++) {
@@ -42,7 +49,8 @@ test.describe("scene 1 path", () => {
 
   test("apply rejects the broken counter and passes AtomicInteger", async ({ page }) => {
     await startScene1(page);
-    await page.getByRole("button", { name: "Apply" }).click();
+    await nextPages(page, 3);
+    await expect(page.getByRole("heading", { name: "Apply" })).toBeVisible();
     await page.getByRole("button", { name: "Check my fix" }).click();
     await expect(page.getByText(/Failed/)).toBeVisible();
     await page.getByLabel("Access for t1 reads count").selectOption("atomic");
@@ -85,7 +93,8 @@ test.describe("scene 1 path", () => {
   test("360px visualize uses lane tabs", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 720 });
     await startScene1(page);
-    await page.getByRole("button", { name: "Visualize" }).click();
+    await nextPages(page, 1);
+    await expect(page.getByRole("heading", { name: "Visualize" })).toBeVisible();
     await expect(page.getByRole("tab", { name: /Thread t1/ })).toBeVisible();
     await page.getByRole("tab", { name: /Memory/ }).click();
     await expect(page.locator("[data-pane=m]")).toContainText("count");
@@ -96,7 +105,8 @@ test.describe("scene 1 path", () => {
     test.skip(info.project.name !== "chromium");
     await page.setViewportSize({ width: 1280, height: 800 });
     await startScene1(page);
-    await page.getByRole("button", { name: "Experiment" }).click();
+    await nextPages(page, 2);
+    await expect(page.getByRole("heading", { name: "Experiment" })).toBeVisible();
     await page.getByRole("button", { name: "Find the run where the final value is 1." }).click();
     for (let i = 0; i < 40; i++) {
       if (await page.locator('[data-stale="true"]').count()) break;

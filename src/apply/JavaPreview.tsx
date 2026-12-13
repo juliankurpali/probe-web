@@ -4,7 +4,7 @@ import styles from "./JavaPreview.module.css";
 
 export function JavaPreview({ scene, edits }: { scene: SceneDef; edits: ApplyEdits }) {
   return (
-    <pre className={styles.pre}>
+    <pre className={styles.pre} tabIndex={0}>
       <code>{javaPreview(scene, edits)}</code>
     </pre>
   );

@@ -6,6 +6,8 @@ import { RULES } from "../model/rules.ts";
 import { anyWitness } from "../model/witness.ts";
 import { useSession } from "../progress/store.ts";
 import panelStyles from "./BeatPanel.module.css";
+import { RULE_BLURBS } from "./ruleBlurbs.ts";
+import styles from "./Visualize.module.css";
 
 export function Visualize({ scene }: { scene: SceneDef }) {
   const setStageView = useSession((s) => s.setStageView);
@@ -37,15 +39,16 @@ export function Visualize({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Visualize</h2>
+      <p className={styles.hint}>Use the stage above. Toggle a rule, then read how the outcome list changes.</p>
       <div className={panelStyles.prose}>
         {copy.split("\n\n").map((p) => (
           <p key={p.slice(0, 32)}>{p}</p>
         ))}
       </div>
-      <fieldset>
-        <legend>Rules</legend>
+      <fieldset className={styles.rules}>
+        <legend>Memory rules to include</legend>
         {RULES.map((rule) => (
-          <p key={rule.id}>
+          <div key={rule.id} className={styles.rule}>
             <label>
               <input
                 type="checkbox"
@@ -53,22 +56,26 @@ export function Visualize({ scene }: { scene: SceneDef }) {
                 onChange={() => setOn((s) => ({ ...s, [rule.id]: !s[rule.id] }))}
               />{" "}
               {rule.label}
+              <span className={styles.cite}> ({rule.source})</span>
             </label>
-          </p>
+            <p>{RULE_BLURBS[rule.id]}</p>
+          </div>
         ))}
         {scene.meta.id === "01-lost-update" ? (
-          <p>
+          <div className={styles.rule}>
             <label>
               <input type="checkbox" checked={atomic} onChange={() => setAtomic((v) => !v)} /> atomic
               increment
             </label>
-          </p>
+            <p>Treat the increment as one atomic step in the model.</p>
+          </div>
         ) : null}
       </fieldset>
-      <ul>
+      <h3 className={styles.outHead}>Outcomes for this program</h3>
+      <ul className={styles.outcomes}>
         {unionOutcomes(scene, outcomes, brokenSet).map((o) => (
-          <li key={o}>
-            {o}: {outcomes.includes(o) ? "allowed" : "forbidden"}
+          <li key={o} data-allowed={outcomes.includes(o)}>
+            {o}: {outcomes.includes(o) ? "allowed" : "not with these rules"}
           </li>
         ))}
       </ul>

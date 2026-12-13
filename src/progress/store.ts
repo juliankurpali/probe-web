@@ -4,7 +4,7 @@ import { toHash } from "../app/routes.ts";
 import { applyMotionAttr } from "../lib/reducedMotion.ts";
 import { applyThemeAttr } from "../lib/theme.ts";
 import { BEATS, type BeatId, type SceneId } from "../scenes/index.ts";
-import { topicForScene } from "../topics/index.ts";
+import { topicForScene, type TopicId } from "../topics/index.ts";
 import type { IntroState } from "./schema.ts";
 import { writeProgress } from "./persist.ts";
 import {
@@ -16,6 +16,8 @@ import {
 
 export interface SessionState {
   screen: Screen;
+  topicId: TopicId;
+  topicPage: number;
   sceneId: SceneId;
   beat: BeatId;
   step: number;
@@ -96,6 +98,8 @@ export function isUnlocked(progress: StoredProgress, id: SceneId): boolean {
 
 export const useSession = create<SessionState & SessionActions>((set, get) => ({
   screen: "intro",
+  topicId: "jmm",
+  topicPage: 0,
   sceneId: "01-lost-update",
   beat: "understand",
   step: 0,
@@ -137,6 +141,19 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
         showPo: true,
         progress: persist(next, persistable),
       });
+      return;
+    }
+    if (route.screen === "topic") {
+      set({
+        screen: "topic",
+        topicId: route.topicId,
+        topicPage: route.page,
+        playing: false,
+      });
+      return;
+    }
+    if (route.screen === "topic-scenes") {
+      set({ screen: "topic-scenes", topicId: route.topicId, playing: false });
       return;
     }
     set({ screen: route.screen, playing: false });

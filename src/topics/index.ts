@@ -54,3 +54,9 @@ export function activeTopics(): TopicMeta[] {
 export function plannedTopics(): TopicMeta[] {
   return TOPICS.filter((t) => t.status === "planned");
 }
+
+export function topicById(id: TopicId): TopicMeta {
+  const found = TOPICS.find((t) => t.id === id);
+  if (!found) throw new Error(`unknown topic ${id}`);
+  return found;
+}

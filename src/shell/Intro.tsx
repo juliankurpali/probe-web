@@ -9,7 +9,12 @@ export function Intro({ asDialog = false }: { asDialog?: boolean }) {
   const motion = useSession((s) => s.progress.settings.motion);
   const reduced = effectiveMotion(motion) === "reduced";
 
-  const start = () => {
+  const browseTopics = () => {
+    setIntro(false);
+    go({ screen: "map" });
+  };
+
+  const startScene1 = () => {
     setIntro(false);
     go({ screen: "scene", sceneId: "01-lost-update", beat: "understand" });
   };
@@ -29,17 +34,17 @@ export function Intro({ asDialog = false }: { asDialog?: boolean }) {
         experiment, apply, and verify.
       </p>
       <p>
-        More tracks will share this map and stage. Progress stays on this device. You can export it
-        from settings.
+        Pick a topic, read a short intro, then open its scenes. Progress stays on this device. You
+        can export it from settings.
       </p>
       <p>
-        <button type="button" className={styles.enter} onClick={start}>
-          Start with scene 1
+        <button type="button" className={styles.enter} onClick={browseTopics}>
+          Browse topics
         </button>
       </p>
       <p>
-        <button type="button" className={styles.link} onClick={() => go({ screen: "map" })}>
-          Open the chapter map
+        <button type="button" className={styles.link} onClick={startScene1}>
+          Start with scene 1
         </button>
       </p>
     </div>

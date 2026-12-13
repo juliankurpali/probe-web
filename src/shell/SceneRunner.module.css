@@ -1,35 +1,45 @@
 .run {
-  --track-accent: var(--memory);
+  max-width: 56rem;
+  margin: 0 auto;
 }
 
 .run[data-track="threads"] {
   --track-accent: var(--thread-a);
 }
 
-.run[data-track="io"] {
-  --track-accent: var(--thread-b);
-}
-
 .head {
-  margin: 0 0 0.75rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--track-accent) 35%, transparent);
+  margin: 0 0 1rem;
 }
 
-.eyebrow {
-  margin: 0 0 0.25rem;
+.title {
+  font-size: var(--step-24);
+  font-weight: 700;
+  margin: 0;
+}
+
+.pageLabel {
+  margin: 0.25rem 0 0;
   font-family: var(--font-code);
   font-size: var(--step-16);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--track-accent);
+  color: var(--memory);
 }
 
 .layout {
-  display: grid;
-  grid-template-columns: minmax(16rem, 68ch) minmax(18rem, 1fr);
-  gap: 1.5rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.stageCol {
+  min-width: 0;
+}
+
+.copyCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .stage {
@@ -39,21 +49,8 @@
   background: var(--paper);
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.copyCol {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .preview {
-  margin: 0 0 0.75rem;
+  margin: 0;
   padding: 0.55rem 0.7rem;
   border-left: 3px solid var(--thread-b);
   background: color-mix(in srgb, var(--thread-b) 8%, var(--paper));
@@ -61,35 +58,27 @@
 }
 
 .live {
-  margin: 0 0 1rem;
-}
-
-.title {
-  font-size: var(--step-24);
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-transform: none;
   margin: 0;
-  color: var(--ink);
 }
 
-.stageCol {
-  position: sticky;
-  top: 0.5rem;
-}
+@media (min-width: 900px) {
+  .layout:not([data-stage-first="true"]) {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(20rem, 1.1fr);
+    align-items: start;
+  }
 
-@media (max-width: 719px) {
-  .layout {
+  .layout[data-stage-first="true"] {
+    display: grid;
     grid-template-columns: 1fr;
   }
 
-  .stageCol,
-  .stage {
-    order: -1;
-    position: static;
+  .layout[data-stage-first="true"] .stageCol {
+    min-height: 50vh;
   }
+}
 
+@media (max-width: 719px) {
   .copyCol {
     padding-bottom: 5.5rem;
   }

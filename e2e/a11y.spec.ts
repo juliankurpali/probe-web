@@ -13,7 +13,7 @@ test("axe is clean on shell screens", async ({ page }) => {
   await page.getByRole("button", { name: "Start with scene 1" }).click();
   await axeOk(page);
 
-  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click();
+  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Topics" }).click();
   await axeOk(page);
 
   await page.getByRole("button", { name: "Open settings" }).click();

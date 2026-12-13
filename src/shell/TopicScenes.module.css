@@ -1,0 +1,66 @@
+.wrap {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 0 2rem;
+}
+
+.back {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  padding: 0.35rem 0;
+  margin-bottom: 0.75rem;
+}
+
+.lead {
+  color: var(--graphite);
+  font-size: var(--step-16);
+}
+
+.list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.item {
+  margin: 0 0 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--graphite) 40%, transparent);
+  background: var(--paper);
+}
+
+.item[data-current="true"] {
+  border-color: var(--memory);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.item[data-locked="true"] {
+  opacity: 0.82;
+}
+
+.title {
+  display: flex;
+  gap: 0.65rem;
+  align-items: baseline;
+  width: 100%;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: var(--step-20);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0;
+}
+
+.num {
+  font-family: var(--font-code);
+  color: var(--graphite);
+}
+
+.canDo,
+.lock {
+  margin: 0.35rem 0 0 2.5rem;
+  font-size: var(--step-16);
+  color: var(--graphite);
+}

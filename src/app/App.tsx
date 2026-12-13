@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { HelpOverlay } from "../shell/HelpOverlay.tsx";
 import { Intro } from "../shell/Intro.tsx";
-import { Map } from "../shell/Map.tsx";
 import { SceneRunner } from "../shell/SceneRunner.tsx";
+import { TopicIntro } from "../shell/TopicIntro.tsx";
+import { TopicPicker } from "../shell/TopicPicker.tsx";
+import { TopicScenes } from "../shell/TopicScenes.tsx";
 import { Settings } from "../shell/Settings.tsx";
 import { onProbeKey } from "../lib/keyboard.ts";
 import { applyMotionAttr, systemPrefersReduced } from "../lib/reducedMotion.ts";
@@ -91,7 +93,7 @@ export function App() {
         </div>
         <nav className={styles.nav} aria-label="App">
           <button type="button" onClick={() => go({ screen: "map" })}>
-            Open map
+            Topics
           </button>
           <button type="button" onClick={() => go({ screen: "settings" })}>
             Open settings
@@ -111,7 +113,9 @@ export function App() {
       ) : null}
       <main id="main" className={styles.main} tabIndex={-1}>
         {screen === "intro" ? <Intro /> : null}
-        {screen === "map" ? <Map /> : null}
+        {screen === "map" ? <TopicPicker /> : null}
+        {screen === "topic" ? <TopicIntro /> : null}
+        {screen === "topic-scenes" ? <TopicScenes /> : null}
         {screen === "scene" ? <SceneRunner /> : null}
         {screen === "settings" ? <Settings /> : null}
       </main>

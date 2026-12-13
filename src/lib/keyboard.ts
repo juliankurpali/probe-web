@@ -1,5 +1,5 @@
 import { parseHash } from "../app/routes.ts";
-import { SCENE_IDS } from "../scenes/index.ts";
+import { scenesForTopic, topicById } from "../topics/index.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 
 function typing(target: EventTarget | null): boolean {
@@ -83,17 +83,24 @@ export function onProbeKey(event: KeyboardEvent): void {
     return;
   }
 
+  if (!/^[1-9]$/.test(event.key)) return;
+
   const route = parseHash(window.location.hash);
-  const onMap = session.screen === "map" || route?.screen === "map";
-  if (onMap && /^[1-9]$/.test(event.key)) {
-    const id = SCENE_IDS[Number(event.key) - 1];
-    if (!id) return;
-    event.preventDefault();
-    const locked = !isUnlocked(session.progress, id);
-    session.go({
-      screen: "scene",
-      sceneId: id,
-      beat: locked ? "experiment" : "understand",
-    });
-  }
+  const onTopicScenes =
+    session.screen === "topic-scenes" || route?.screen === "topic-scenes";
+  if (!onTopicScenes) return;
+
+  const topicId = route?.screen === "topic-scenes" ? route.topicId : session.topicId;
+  const topic = topicById(topicId);
+  const scenes = scenesForTopic(topic);
+  const scene = scenes[Number(event.key) - 1];
+  if (!scene) return;
+
+  event.preventDefault();
+  const locked = !isUnlocked(session.progress, scene.id);
+  session.go({
+    screen: "scene",
+    sceneId: scene.id,
+    beat: locked ? "experiment" : "understand",
+  });
 }

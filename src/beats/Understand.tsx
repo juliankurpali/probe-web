@@ -32,7 +32,7 @@ export function Understand({ scene }: { scene: SceneDef }) {
           <p key={p.slice(0, 32)}>{p}</p>
         ))}
       </div>
-      <pre>
+      <pre tabIndex={0}>
         <code>{javaPreview(scene, { field: "plain", synchronized: false })}</code>
       </pre>
       <p>

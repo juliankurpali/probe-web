@@ -27,7 +27,7 @@ test("keyboard path: scene beats, reset, help, map digits", async ({ page }) => 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Keys" })).toHaveCount(0);
 
-  await page.getByRole("navigation", { name: "App" }).getByRole("button", { name: "Open map" }).click();
+  await page.goto("/#/topic/jmm/scenes");
   await page.keyboard.press("1");
-  await expect(page.getByText("Scene 1: Lost update")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lost update", level: 1 })).toBeVisible();
 });

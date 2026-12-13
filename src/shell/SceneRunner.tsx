@@ -54,49 +54,67 @@ export function SceneRunner() {
 
   const liveLabel = BEAT_LABELS[beat];
   const topic = topicForScene(sceneId);
+  const stageFirst = beat === "visualize" || beat === "experiment";
+
+  const stageBlock = (
+    <div className={styles.stageCol}>
+      {program && witness ? (
+        <Stage
+          program={program}
+          witness={witness}
+          step={step}
+          showPo={showPo}
+          failOutcome={def ? def.meta.failOutcome : undefined}
+        />
+      ) : (
+        <div className={styles.stage} role="region" aria-label="Empty stage. No thread actions yet.">
+          <p>Pick a step to start the run.</p>
+        </div>
+      )}
+      <Playback nextThread={nextThread} />
+    </div>
+  );
+
+  const copyBlock = (
+    <div className={styles.copyCol}>
+      <div className={`${styles.live} visually-hidden`} aria-live="polite">
+        <p>{liveLabel}.</p>
+      </div>
+      {preview ? <p className={styles.preview}>This scene is locked. Experiment is a read-only preview.</p> : null}
+      {def && beat === "understand" ? <Understand scene={def} /> : null}
+      {def && beat === "visualize" ? <Visualize scene={def} /> : null}
+      {def && beat === "experiment" ? <Experiment scene={def} /> : null}
+      {def && beat === "apply" ? <Apply scene={def} /> : null}
+      {def && beat === "verify" ? <Verify scene={def} /> : null}
+      {!def ? (
+        <p className={styles.preview}>This beat is empty. Scene content lands in a later phase.</p>
+      ) : null}
+    </div>
+  );
 
   return (
-  <section className={styles.run} data-track={topic.id}>
-    <header className={styles.head}>
-      <p className={styles.eyebrow}>{topic.title}</p>
-      <h1 className={styles.title}>
-        Scene {scene.order}: {scene.title}
-      </h1>
-    </header>
-      <BeatBar />
-      {preview ? <p className={styles.preview}>This scene is locked. Experiment is a read-only preview.</p> : null}
+    <section className={styles.run} data-track={topic.id}>
+      <header className={styles.head}>
+        <h1 className={styles.title}>
+          {scene.title}
+        </h1>
+        <p className={styles.pageLabel}>{BEAT_LABELS[beat]}</p>
+      </header>
 
-      <div className={styles.layout}>
-        <div className={styles.copyCol}>
-          <div className={`${styles.live} visually-hidden`} aria-live="polite">
-            <p>{liveLabel}.</p>
-          </div>
-          {def && beat === "understand" ? <Understand scene={def} /> : null}
-          {def && beat === "visualize" ? <Visualize scene={def} /> : null}
-          {def && beat === "experiment" ? <Experiment scene={def} /> : null}
-          {def && beat === "apply" ? <Apply scene={def} /> : null}
-          {def && beat === "verify" ? <Verify scene={def} /> : null}
-          {!def ? (
-            <p className={styles.preview}>This beat is empty. Scene content lands in a later phase.</p>
-          ) : null}
-        </div>
-        <div className={styles.stageCol}>
-          {program && witness ? (
-            <Stage
-              program={program}
-              witness={witness}
-              step={step}
-              showPo={showPo}
-              failOutcome={def ? def.meta.failOutcome : undefined}
-            />
-          ) : (
-            <div className={styles.stage} role="region" aria-label="Empty stage. No thread actions yet.">
-              <p>Pick a step to start the run.</p>
-            </div>
-          )}
-          <Playback nextThread={nextThread} />
-        </div>
+      <div className={styles.layout} data-stage-first={stageFirst}>
+        {stageFirst ? (
+          <>
+            {stageBlock}
+            {copyBlock}
+          </>
+        ) : (
+          <>
+            {copyBlock}
+            {stageBlock}
+          </>
+        )}
       </div>
-  </section>
+      <BeatBar />
+    </section>
   );
 }
