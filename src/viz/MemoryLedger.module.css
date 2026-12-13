@@ -25,9 +25,9 @@
   align-items: flex-start;
   gap: 0.2rem;
   padding: 0.75rem 0.6rem;
-  border: 1px solid var(--memory);
-  background: var(--chassis);
-  box-shadow: 0 0 12px var(--glow);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: var(--paper);
+  box-shadow: none;
   position: relative;
   overflow: hidden;
 }
@@ -64,7 +64,7 @@
   font-size: var(--step-44);
   font-weight: 700;
   line-height: 1;
-  color: var(--memory);
+  color: var(--ink);
 }
 
 .stale {

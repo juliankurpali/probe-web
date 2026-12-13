@@ -1,11 +1,9 @@
-import type { Program, Witness } from "../model/types.ts";
+import type { Program } from "../model/types.ts";
 import type { Snapshot } from "../model/trace.ts";
-import { isInitWrite } from "../model/types.ts";
 
 export function lastSeenLine(
   program: Program,
   thread: string,
-  witness: Witness,
   snap: Snapshot | undefined,
   done: Set<string>,
 ): string {
@@ -16,7 +14,5 @@ export function lastSeenLine(
   if (!last || last.kind !== "read" || !snap) return "No read yet.";
   const seen = snap.observed[last.id];
   if (seen === undefined) return "No read yet.";
-  const src = witness.rf[last.id];
-  const from = src ? (isInitWrite(src) ? "init" : src) : undefined;
-  return from ? `${last.target} = ${seen}, from ${from}` : `${last.target} = ${seen}`;
+  return `saw ${seen}`;
 }

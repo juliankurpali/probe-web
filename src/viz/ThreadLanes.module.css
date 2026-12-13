@@ -4,9 +4,9 @@
 
 .lane {
   position: relative;
-  min-height: 14rem;
-  padding: 0.6rem 0.6rem 0.6rem 1.15rem;
-  background: color-mix(in srgb, var(--thread-a) 8%, var(--paper));
+  min-height: 8rem;
+  padding: 0.85rem 0.75rem;
+  background: var(--paper);
 }
 
 .lane[data-thread="t2"] {
@@ -14,13 +14,7 @@
 }
 
 .rail {
-  position: absolute;
-  left: 0.55rem;
-  top: 2.6rem;
-  bottom: 0.6rem;
-  width: 2px;
-  background: var(--thread-a);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--thread-a) 55%, transparent);
+  display: none;
 }
 
 .lane[data-thread="t2"] .rail {
@@ -32,12 +26,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.45rem;
   font-weight: 700;
-  font-family: var(--font-code);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: var(--step-16);
 }
 
 .seen {
@@ -51,15 +42,17 @@
 .block {
   position: relative;
   z-index: 1;
-  margin: 0 0 0.55rem;
-  min-height: 3.25rem;
-  padding: 0.4rem 0.55rem;
-  background: var(--chassis);
-  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  margin: 0;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.45rem;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
   display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  opacity: 1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
   color: var(--ink);
   transition:
     opacity var(--dur-step) var(--ease-move),
@@ -119,10 +112,10 @@
 
 .block[data-current="true"] {
   color: var(--ink);
-  outline: none;
-  border-color: var(--ink);
-  box-shadow: 0 0 16px var(--glow);
-  transform: translateX(4px);
+  border-left-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  transform: none;
+  box-shadow: none;
 }
 
 @media (max-width: 719px) {

@@ -1,14 +1,14 @@
 :root,
 [data-theme="dark"] {
-  --chassis: #12151a;
-  --paper: #1c2128;
-  --ink: #f3f1ea;
-  --graphite: #c4c0b6;
-  --thread-a: #7ec8ff;
-  --thread-b: #f0b429;
-  --memory: #8fd18a;
-  --stale: #ff8b7a;
-  --hb: #f3e2b3;
+  --chassis: #141414;
+  --paper: #1e1e1c;
+  --ink: #f6f3ec;
+  --graphite: #c8c2b6;
+  --thread-a: #9ec1ff;
+  --thread-b: #e2a04a;
+  --memory: #f6f3ec;
+  --stale: #ff8d7a;
+  --hb: #e7d7a1;
   --glow: transparent;
   --ease-move: cubic-bezier(0.2, 0, 0, 1);
   --dur: 200ms;

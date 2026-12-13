@@ -49,11 +49,6 @@ export function HbArrows({
   }, [host, program, witness, tick]);
 
   const edges = drawableEdges(rel.edges, showPo, points);
-  const cross = edges.filter((e) => {
-    const a = points.get(e.from);
-    const b = points.get(e.to);
-    return Boolean(a && b && a.thread !== b.thread);
-  });
   const byId = new Map(program.actions.map((a) => [a.id, a]));
 
   return (
@@ -83,28 +78,20 @@ export function HbArrows({
           const a = points.get(e.from);
           const b = points.get(e.to);
           if (!a || !b) return null;
-          const same = a.thread === b.thread;
-          const x1 = a.x + (same ? -22 : 0);
-          const x2 = b.x + (same ? -22 : 0);
-          const midX = (x1 + x2) / 2 + (same ? -10 : 18);
-          const d = `M ${x1} ${a.y} Q ${midX} ${(a.y + b.y) / 2} ${x2} ${b.y}`;
+          if (a.thread === b.thread) return null;
+          const d = `M ${a.x} ${a.y} C ${a.x} ${(a.y + b.y) / 2}, ${b.x} ${(a.y + b.y) / 2}, ${b.x} ${b.y}`;
           return (
             <path
               key={`${e.from}-${e.to}-${e.rule}`}
               d={d}
               fill="none"
               stroke="var(--hb)"
-              strokeWidth={same ? 1.75 : 2.5}
+              strokeWidth={2.5}
               markerEnd="url(#hb-head)"
             />
           );
         })}
       </svg>
-      <p className={styles.caption}>
-        {cross.length > 0
-          ? `${cross.length} happens-before edges between threads.`
-          : "No happens-before edge from one thread to the other."}
-      </p>
       <details className={styles.list}>
         <summary>Happens-before edges</summary>
         <ul>

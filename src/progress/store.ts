@@ -33,6 +33,7 @@ export interface SessionState {
   stageProgramId: string;
   stageOutcome: string;
   showPo: boolean;
+  pictureOpen: boolean;
 }
 
 interface SessionActions {
@@ -63,6 +64,8 @@ interface SessionActions {
   markBreakIt: () => void;
   setSelfAssessment: (value: "matched" | "partly" | "missed") => void;
   setStageView: (programId: string, outcome: string, showPo?: boolean) => void;
+  setPictureOpen: (open: boolean) => void;
+  seek: (step: number) => void;
   advancePlay: () => void;
 }
 
@@ -115,6 +118,7 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
   stageProgramId: "broken",
   stageOutcome: "",
   showPo: true,
+  pictureOpen: false,
 
   hydrate: (progress, notice, persistable) => {
     applyThemeAttr(progress.settings.theme);
@@ -139,6 +143,7 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
         playing: false,
         stageProgramId: "broken",
         showPo: true,
+        pictureOpen: route.beat !== "understand" || Boolean(progress.intros[route.sceneId]?.seen),
         progress: persist(next, persistable),
       });
       return;
@@ -274,5 +279,7 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
   },
   setStageView: (stageProgramId, stageOutcome, showPo = true) =>
     set({ stageProgramId, stageOutcome, showPo, step: 0, playing: false }),
+  setPictureOpen: (pictureOpen) => set({ pictureOpen }),
+  seek: (step) => set({ step, playing: false }),
 }));
 

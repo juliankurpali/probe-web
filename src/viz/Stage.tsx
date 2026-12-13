@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import { buildHappensBefore } from "../model/happensBefore.ts";
 import { buildTrace } from "../model/trace.ts";
 import type { Program, Witness } from "../model/types.ts";
-import { useSession } from "../progress/store.ts";
 import { Counterexample } from "./Counterexample.tsx";
 import { HbArrows } from "./HbArrows.tsx";
 import { MemoryLedger } from "./MemoryLedger.tsx";
@@ -23,10 +22,9 @@ export function Stage({
   showPo?: boolean;
   failOutcome?: string | undefined;
 }) {
-  const playing = useSession((s) => s.playing);
   const trace = useMemo(() => buildTrace(program, witness), [program, witness]);
   const max = trace.snapshots.length - 1;
-  const snap = trace.snapshots[Math.min(Math.max(step, 0), max)] ?? trace.snapshots[0];
+  const snap = trace.snapshots[Math.min(Math.max(step, 0), Math.max(max, 0))] ?? trace.snapshots[0];
   const stale = snap ? staleOnSnapshot(program, trace, snap) : [];
   const desc = snap ? snapshotDescription(program, trace, snap) : "Empty stage.";
   const [tab, setTab] = useState<"a" | "b" | "m">("a");
@@ -43,7 +41,6 @@ export function Stage({
       ? currentAction.target
       : undefined;
   const bench = useRef<HTMLDivElement>(null);
-  const led = playing ? "play" : step >= max && max > 0 ? "done" : "pause";
 
   return (
     <div className={styles.wrap}>
@@ -67,31 +64,9 @@ export function Stage({
         data-stale={stale.length > 0}
         data-fail={failing}
       >
-        <div className={styles.bezel}>
-          <span className={styles.led} data-on={led} aria-hidden="true" />
-          {playing ? "Playing" : step >= max && max > 0 ? "Finished" : "Ready"}
-        </div>
-        <ul className={styles.legend}>
-          <li>
-            <span className={styles.la} /> T1
-          </li>
-          <li>
-            <span className={styles.lb} /> T2
-          </li>
-          <li>
-            <span className={styles.lm} /> memory
-          </li>
-          <li>
-            <span className={styles.ls} /> stale
-          </li>
-          <li>
-            <span className={styles.lh} /> happens-before
-          </li>
-        </ul>
         <div className={styles.bench} data-tab={tab} ref={bench}>
           <ThreadLanes
             program={program}
-            witness={witness}
             currentId={currentId}
             done={done}
             tab={tab}
@@ -100,14 +75,16 @@ export function Stage({
           <MemoryLedger memory={snap?.memory ?? {}} stale={stale} lastWritten={lastWritten} />
           <HbArrows program={program} witness={witness} showPo={showPo} host={bench} tick={step} />
         </div>
-        <Counterexample
-          program={program}
-          witness={witness}
-          order={trace.order}
-          step={step}
-          failing={failing}
-        />
-        <p className={styles.caption}>{desc}</p>
+        <details className={styles.schedule}>
+          <summary>Steps in this run</summary>
+          <Counterexample
+            program={program}
+            witness={witness}
+            order={trace.order}
+            step={step}
+            failing={failing}
+          />
+        </details>
       </div>
       <details>
         <summary>Text alternative</summary>

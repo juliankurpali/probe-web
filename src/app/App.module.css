@@ -4,8 +4,8 @@
   gap: 0.5rem 1rem;
   align-items: center;
   padding: 0.65rem 1rem;
-  background: color-mix(in srgb, var(--chassis) 88%, #000);
-  border-bottom: 1px solid color-mix(in srgb, var(--memory) 28%, transparent);
+  background: var(--paper);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .brandRow {
@@ -19,13 +19,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: var(--font-code);
-  font-size: var(--step-20);
+  font-family: var(--font-ui);
+  font-size: var(--step-18);
   font-weight: 700;
   margin: 0;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--memory);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
   border: none;
   background: none;
   min-height: 44px;

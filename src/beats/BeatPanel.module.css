@@ -8,11 +8,11 @@
 
 .panel h2 {
   margin: 0 0 0.65rem;
-  font-size: var(--step-20);
-  font-family: var(--font-code);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--memory);
+  font-size: var(--step-24);
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
 }
 
 .panel h2 + p {

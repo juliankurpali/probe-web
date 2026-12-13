@@ -1,5 +1,5 @@
 .run {
-  max-width: 56rem;
+  max-width: 42rem;
   margin: 0 auto;
 }
 
@@ -68,19 +68,9 @@
 }
 
 @media (min-width: 900px) {
-  .layout:not([data-stage-first="true"]) {
-    display: grid;
-    grid-template-columns: minmax(16rem, 1fr) minmax(20rem, 1.1fr);
-    align-items: start;
-  }
-
-  .layout[data-stage-first="true"] {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .layout[data-stage-first="true"] .stageCol {
-    min-height: 50vh;
+  .layout {
+    display: flex;
+    flex-direction: column;
   }
 }
 

@@ -6,6 +6,7 @@ export function SceneIntro({ sceneId }: { sceneId: SceneId }) {
   const markIntro = useSession((s) => s.markIntro);
   const replayStage = useSession((s) => s.replayStage);
   const resetStage = useSession((s) => s.resetStage);
+  const setPictureOpen = useSession((s) => s.setPictureOpen);
 
   return (
     <p className={styles.row}>
@@ -14,6 +15,7 @@ export function SceneIntro({ sceneId }: { sceneId: SceneId }) {
         type="button"
         onClick={() => {
           markIntro(sceneId, { seen: true, skipped: true });
+          setPictureOpen(true);
           resetStage();
         }}
       >
@@ -23,6 +25,7 @@ export function SceneIntro({ sceneId }: { sceneId: SceneId }) {
         type="button"
         onClick={() => {
           markIntro(sceneId, { seen: true, skipped: false });
+          setPictureOpen(true);
           replayStage();
         }}
       >

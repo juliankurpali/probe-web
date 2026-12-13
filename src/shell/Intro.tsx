@@ -1,14 +1,9 @@
-import { effectiveMotion } from "../lib/reducedMotion.ts";
 import { useSession } from "../progress/store.ts";
-import { LostUpdateMark } from "../viz/LostUpdateMark.tsx";
 import styles from "./Intro.module.css";
 
 export function Intro({ asDialog = false }: { asDialog?: boolean }) {
   const go = useSession((s) => s.go);
   const setIntro = useSession((s) => s.setIntro);
-  const motion = useSession((s) => s.progress.settings.motion);
-  const reduced = effectiveMotion(motion) === "reduced";
-
   const browseTopics = () => {
     setIntro(false);
     go({ screen: "map" });
@@ -60,8 +55,6 @@ export function Intro({ asDialog = false }: { asDialog?: boolean }) {
 
   return (
     <section className={styles.screen}>
-      <div className={styles.grid} aria-hidden="true" />
-      <LostUpdateMark reduced={reduced} />
       {body}
     </section>
   );

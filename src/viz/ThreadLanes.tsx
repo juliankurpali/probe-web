@@ -1,18 +1,16 @@
-import type { Action, Program, Witness } from "../model/types.ts";
+import type { Action, Program } from "../model/types.ts";
 import type { Snapshot } from "../model/trace.ts";
 import { lastSeenLine } from "./CacheLanes.tsx";
 import styles from "./ThreadLanes.module.css";
 
 export function ThreadLanes({
   program,
-  witness,
   currentId,
   done,
   tab,
   snap,
 }: {
   program: Program;
-  witness: Witness;
   currentId: string | undefined;
   done: Set<string>;
   tab: "a" | "b" | "m";
@@ -25,7 +23,6 @@ export function ThreadLanes({
     <div className={styles.row} data-lanes="true" data-tab={tab}>
       <Lane
         program={program}
-        witness={witness}
         thread={a}
         currentId={currentId}
         done={done}
@@ -35,7 +32,6 @@ export function ThreadLanes({
       {b ? (
         <Lane
           program={program}
-          witness={witness}
           thread={b}
           currentId={currentId}
           done={done}
@@ -53,7 +49,6 @@ export function ThreadLanes({
 
 function Lane({
   program,
-  witness,
   thread,
   currentId,
   done,
@@ -61,7 +56,6 @@ function Lane({
   snap,
 }: {
   program: Program;
-  witness: Witness;
   thread: string;
   currentId: string | undefined;
   done: Set<string>;
@@ -75,7 +69,7 @@ function Lane({
       <span className={styles.rail} aria-hidden="true" />
       <p className={styles.head}>
         Thread {thread}
-        <span className={styles.seen}>{lastSeenLine(program, thread, witness, snap, done)}</span>
+        <span className={styles.seen}>{lastSeenLine(program, thread, snap, done)}</span>
       </p>
       {actions.map((action) => (
         <div
@@ -86,8 +80,7 @@ function Lane({
           data-current={action.id === currentId}
           data-done={done.has(action.id) && action.id !== currentId}
         >
-          <span className={styles.kind}>{action.kind}</span>
-          <span className={styles.name}>{targetOf(action)}</span>
+          <span className={styles.kind}>{lineLabel(action)}</span>
           {showValue(action, done, currentId, observed) !== undefined ? (
             <span className={styles.val}>{showValue(action, done, currentId, observed)}</span>
           ) : null}
@@ -97,11 +90,25 @@ function Lane({
   );
 }
 
-function targetOf(action: Action): string {
-  if (action.kind === "read" || action.kind === "write" || action.kind === "cas") return action.target;
-  if (action.kind === "lock" || action.kind === "unlock") return action.monitor;
-  if (action.kind === "start" || action.kind === "join") return action.child;
-  return action.label;
+function lineLabel(action: Action): string {
+  switch (action.kind) {
+    case "read":
+      return `reads ${action.target}`;
+    case "write":
+      return `writes ${action.target}`;
+    case "cas":
+      return `updates ${action.target}`;
+    case "lock":
+      return `takes ${action.monitor}`;
+    case "unlock":
+      return `releases ${action.monitor}`;
+    case "start":
+      return `starts ${action.child}`;
+    case "join":
+      return `joins ${action.child}`;
+    case "print":
+      return "prints";
+  }
 }
 
 function showValue(

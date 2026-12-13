@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SceneDef } from "../content/catalog.ts";
-import { copyForBeat } from "../content/markdown.ts";
 import { enumerateOutcomes, outcomeList } from "../model/enumerate.ts";
+import { buildTrace } from "../model/trace.ts";
+import type { Program, Witness } from "../model/types.ts";
 import { anyWitness, witnessFor } from "../model/witness.ts";
+import { staleOnSnapshot } from "../viz/stale.ts";
 import { useSession } from "../progress/store.ts";
 import panelStyles from "./BeatPanel.module.css";
 import styles from "./Visualize.module.css";
@@ -16,6 +18,7 @@ interface Lens {
 
 export function Visualize({ scene }: { scene: SceneDef }) {
   const setStageView = useSession((s) => s.setStageView);
+  const seek = useSession((s) => s.seek);
   const lenses = lensesFor(scene);
   const [id, setId] = useState(lenses[0]?.id ?? scene.meta.brokenProgram);
   const lens = lenses.find((l) => l.id === id) ?? lenses[0];
@@ -25,7 +28,6 @@ export function Visualize({ scene }: { scene: SceneDef }) {
     [program],
   );
   const outcomes = enumerated ? outcomeList(enumerated) : [];
-  const copy = copyForBeat(scene.copy, "visualize");
 
   const lensId = lens?.id;
   const lensOutcome = lens?.outcome;
@@ -33,15 +35,15 @@ export function Visualize({ scene }: { scene: SceneDef }) {
   useEffect(() => {
     if (!program || !lensId || !lensOutcome) return;
     const witness = witnessFor(program, lensOutcome) ?? anyWitness(program);
-    if (witness) setStageView(lensId, witness.outcome, true);
-  }, [program, lensId, lensOutcome, setStageView]);
+    if (!witness) return;
+    setStageView(lensId, witness.outcome, true);
+    seek(cueStep(program, witness));
+  }, [program, lensId, lensOutcome, setStageView, seek]);
 
   return (
     <div className={panelStyles.panel}>
       <h2>Visualize</h2>
-      <p className={styles.hint}>
-        The picture above is this version of the program. Switch versions. Read the caption on the stage after each step.
-      </p>
+      <p className={styles.hint}>Switch the program. The picture jumps to the moment that version is about.</p>
       <div className={styles.lenses} role="radiogroup" aria-label="Program version">
         {lenses.map((item) => (
           <button
@@ -62,13 +64,17 @@ export function Visualize({ scene }: { scene: SceneDef }) {
         {outcomes.length ? `: ${outcomes.join(", ")}` : ": none yet"}
         {lens ? `. The stage is showing ${lens.outcome}.` : ""}
       </p>
-      <div className={panelStyles.prose}>
-        {copy.split("\n\n").map((p) => (
-          <p key={p.slice(0, 40)}>{p}</p>
-        ))}
-      </div>
     </div>
   );
+}
+
+function cueStep(program: Program, witness: Witness): number {
+  const trace = buildTrace(program, witness);
+  for (let i = 1; i < trace.snapshots.length; i++) {
+    const snap = trace.snapshots[i];
+    if (snap && staleOnSnapshot(program, trace, snap).length > 0) return i;
+  }
+  return Math.max(0, trace.snapshots.length - 1);
 }
 
 function lensesFor(scene: SceneDef): Lens[] {

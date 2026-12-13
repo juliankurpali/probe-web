@@ -55,7 +55,8 @@ export function SceneRunner() {
 
   const liveLabel = BEAT_LABELS[beat];
   const topic = topicForScene(sceneId);
-  const stageFirst = beat === "visualize" || beat === "experiment";
+  const pictureOpen = useSession((s) => s.pictureOpen);
+  const showStage = beat !== "understand" || pictureOpen;
 
   const stageBlock = (
     <div className={styles.stageCol}>
@@ -103,18 +104,10 @@ export function SceneRunner() {
         {lessonGoal(sceneId, beat) ? <p className={styles.goal}>{lessonGoal(sceneId, beat)}</p> : null}
       </header>
 
-      <div className={styles.layout} data-stage-first={stageFirst}>
-        {stageFirst ? (
-          <>
-            {stageBlock}
-            {copyBlock}
-          </>
-        ) : (
-          <>
-            {copyBlock}
-            {stageBlock}
-          </>
-        )}
+      <div className={styles.layout}>
+        {showStage && (beat === "visualize" || beat === "experiment") ? stageBlock : null}
+        {copyBlock}
+        {showStage && beat !== "visualize" && beat !== "experiment" ? stageBlock : null}
       </div>
       <BeatBar />
     </section>

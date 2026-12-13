@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SceneDef } from "../content/catalog.ts";
-import { copyForBeat } from "../content/markdown.ts";
 import { buildTrace } from "../model/trace.ts";
 import { anyWitness, witnessFor } from "../model/witness.ts";
 import { useSession } from "../progress/store.ts";
@@ -48,14 +47,11 @@ export function Experiment({ scene }: { scene: SceneDef }) {
   return (
     <div className={panelStyles.panel}>
       <h2>Experiment</h2>
-      <p>Pick a target, then press the thread that the caption says is next.</p>
-      <div className={panelStyles.prose}>
-        {copyForBeat(scene.copy, "experiment")
-          .split("\n\n")
-          .map((p) => (
-            <p key={p.slice(0, 32)}>{p}</p>
-          ))}
-      </div>
+      {scene.meta.id === "01-lost-update" ? (
+        <p>Press Step until both threads have read 0 and the counter is 1. That is the lost update.</p>
+      ) : (
+        <p>Press Step through this run. The buttons below jump to another ending.</p>
+      )}
       <p>
         {scene.meta.verify.explorePrompts.map((prompt) => (
           <button
