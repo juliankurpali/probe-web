@@ -1,0 +1,23 @@
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.lane {
+  background: var(--cache);
+  border: 1px solid var(--graphite);
+  padding: 0.4rem 0.5rem;
+  font-size: var(--step-16);
+}
+
+.lane p {
+  margin: 0.15rem 0;
+}
+
+@media (max-width: 719px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

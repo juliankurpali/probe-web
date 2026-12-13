@@ -7,6 +7,8 @@ const ROWS: { key: string; action: string }[] = [
   { key: "Shift + Right or Left", action: "Next or previous beat" },
   { key: "R", action: "Reset the stage to step 0" },
   { key: "S", action: "Skip the current animation to its final snapshot" },
+  { key: "Home", action: "Reset the stage to step 0" },
+  { key: "End", action: "Skip to the final snapshot" },
   { key: "Enter", action: "Activate the focused control" },
   { key: "Escape", action: "Close an overlay" },
   { key: "?", action: "Open this help overlay" },

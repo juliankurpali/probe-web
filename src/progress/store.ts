@@ -40,6 +40,7 @@ interface SessionActions {
   stepBy: (delta: number) => void;
   resetStage: () => void;
   skipToEnd: () => void;
+  replayStage: () => void;
   finishBeat: () => void;
   setHelp: (open: boolean) => void;
   setIntro: (open: boolean) => void;
@@ -156,6 +157,7 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
     }),
   resetStage: () => set({ step: 0, playing: false }),
   skipToEnd: () => set((s) => ({ playing: false, step: s.maxStep })),
+  replayStage: () => set({ step: 0, playing: true }),
 
   finishBeat: () => {
     const { sceneId, beat, persistable, progress } = get();

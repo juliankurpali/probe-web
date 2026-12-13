@@ -1,0 +1,17 @@
+.wrap {
+  margin: 0.5rem 0;
+  border: 1px solid var(--hb);
+  padding: 0.5rem;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  max-height: 8rem;
+}
+
+.wrap ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--step-16);
+}

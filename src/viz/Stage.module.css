@@ -9,73 +9,10 @@
   background-color: var(--paper);
 }
 
-.grid {
+.bench {
   display: grid;
-  grid-template-columns: 1fr 1fr minmax(6rem, 8rem);
+  grid-template-columns: 1fr minmax(6rem, 8rem);
   gap: 0.5rem;
-}
-
-.lane {
-  border: 1px solid var(--graphite);
-  padding: 0.5rem;
-  min-height: 8rem;
-}
-
-.lane[data-thread="t1"],
-.lane[data-thread="w"] {
-  border-color: var(--thread-a);
-}
-
-.lane[data-thread="t2"] {
-  border-color: var(--thread-b);
-}
-
-.block {
-  margin: 0.25rem 0;
-  padding: 0.2rem 0.35rem;
-  border-left: 3px solid var(--ink);
-  font-family: var(--font-code);
-  font-size: var(--step-16);
-}
-
-.block[data-done="true"] {
-  text-decoration: line-through;
-}
-
-.block[data-current="true"] {
-  outline: 2px solid var(--ink);
-}
-
-.po {
-  font-size: 0.75rem;
-  color: var(--ink);
-}
-
-.memory {
-  border: 1px dashed var(--graphite);
-  padding: 0.5rem;
-}
-
-.cell {
-  font-family: var(--font-code);
-  padding: 0.35rem;
-}
-
-.cell[data-stale="true"] {
-  color: var(--ink);
-  outline: 2px dashed var(--stale);
-  font-weight: 700;
-  animation: stale 600ms var(--ease-move);
-}
-
-.mark {
-  display: inline-block;
-  margin-right: 0.35rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 2px solid var(--stale);
-  border-radius: 50%;
-  vertical-align: middle;
 }
 
 .tabs {
@@ -85,34 +22,20 @@
   margin-bottom: 0.5rem;
 }
 
-@keyframes stale {
-  from {
-    outline-width: 4px;
-  }
-  to {
-    outline-width: 2px;
-  }
-}
-
-html[data-motion="reduced"] .cell[data-stale="true"] {
-  animation: none;
-}
-
 @media (max-width: 719px) {
   .tabs {
     display: flex;
   }
 
-  .grid {
+  .bench {
     grid-template-columns: 1fr;
   }
 
-  .grid[data-tab="a"] .pane-b,
-  .grid[data-tab="a"] .pane-m,
-  .grid[data-tab="b"] .pane-a,
-  .grid[data-tab="b"] .pane-m,
-  .grid[data-tab="m"] .pane-a,
-  .grid[data-tab="m"] .pane-b {
+  .bench[data-tab="a"] [data-pane="b"],
+  .bench[data-tab="a"] [data-pane="m"],
+  .bench[data-tab="b"] [data-pane="a"],
+  .bench[data-tab="b"] [data-pane="m"],
+  .bench[data-tab="m"] [data-lanes] {
     display: none;
   }
 }

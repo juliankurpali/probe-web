@@ -72,6 +72,16 @@ export function onProbeKey(event: KeyboardEvent): void {
     }
     return;
   }
+  if (event.key === "Home" && session.screen === "scene") {
+    event.preventDefault();
+    session.resetStage();
+    return;
+  }
+  if (event.key === "End" && session.screen === "scene") {
+    event.preventDefault();
+    session.skipToEnd();
+    return;
+  }
 
   const route = parseHash(window.location.hash);
   const onMap = session.screen === "map" || route?.screen === "map";

@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
-import { buildHappensBefore, programOrderEdges } from "../model/happensBefore.ts";
-import { buildTrace, type Snapshot } from "../model/trace.ts";
+import { buildHappensBefore } from "../model/happensBefore.ts";
+import { buildTrace } from "../model/trace.ts";
 import type { Program, Witness } from "../model/types.ts";
-import { phraseForAction, stalePhrase } from "./phrases.ts";
+import { CacheLanes } from "./CacheLanes.tsx";
+import { Counterexample } from "./Counterexample.tsx";
+import { HbArrows } from "./HbArrows.tsx";
+import { MemoryLedger } from "./MemoryLedger.tsx";
 import { snapshotDescription, staleOnSnapshot } from "./stale.ts";
+import { ThreadLanes } from "./ThreadLanes.tsx";
 import styles from "./Stage.module.css";
 
 export function Stage({
@@ -11,11 +15,13 @@ export function Stage({
   witness,
   step,
   showPo = true,
+  failOutcome,
 }: {
   program: Program;
   witness: Witness;
   step: number;
   showPo?: boolean;
+  failOutcome?: string | undefined;
 }) {
   const trace = useMemo(() => buildTrace(program, witness), [program, witness]);
   const max = trace.snapshots.length - 1;
@@ -28,8 +34,8 @@ export function Stage({
   const b = workers[1];
   const currentId = step > 0 ? trace.order[step - 1] : undefined;
   const done = new Set(trace.order.slice(0, step));
-  const po = showPo ? programOrderEdges(program) : [];
   const rel = buildHappensBefore(program, witness.syncOrder);
+  const failing = Boolean(failOutcome && witness.outcome === failOutcome);
 
   return (
     <div>
@@ -47,44 +53,19 @@ export function Stage({
         </button>
       </div>
       <div className={styles.stage} role="region" aria-label={desc} data-stale={stale.length > 0}>
-        <div className={styles.grid} data-tab={tab}>
-          <Lane
-            program={program}
-            thread={a}
-            currentId={currentId}
-            done={done}
-            po={po}
-            pane="a"
-            snap={snap}
-          />
-          {b ? (
-            <Lane
-              program={program}
-              thread={b}
-              currentId={currentId}
-              done={done}
-              po={po}
-              pane="b"
-              snap={snap}
-            />
-          ) : (
-            <div className={`${styles.lane} pane-b`}>
-              <p>Main thread actions sit in the text alternative.</p>
-            </div>
-          )}
-          <div className={`${styles.memory} pane-m`}>
-            <p>Memory</p>
-            {Object.entries(snap?.memory ?? {}).map(([k, v]) => (
-              <div key={k} className={styles.cell} data-stale={stale.includes(k)}>
-                {stale.includes(k) ? (
-                  <span className={styles.mark} aria-hidden="true" />
-                ) : null}
-                {k} = {v}
-                {stale.includes(k) ? ` (${stalePhrase(k)})` : ""}
-              </div>
-            ))}
-          </div>
+        <div className={styles.bench} data-tab={tab}>
+          <ThreadLanes program={program} currentId={currentId} done={done} tab={tab} />
+          <MemoryLedger memory={snap?.memory ?? {}} stale={stale} />
         </div>
+        <HbArrows program={program} witness={witness} showPo={showPo} />
+        <CacheLanes program={program} witness={witness} snap={snap} done={done} />
+        <Counterexample
+          program={program}
+          witness={witness}
+          order={trace.order}
+          step={step}
+          failing={failing}
+        />
       </div>
       <details>
         <summary>Text alternative</summary>
@@ -96,40 +77,3 @@ export function Stage({
     </div>
   );
 }
-
-function Lane({
-  program,
-  thread,
-  currentId,
-  done,
-  po,
-  pane,
-  snap,
-}: {
-  program: Program;
-  thread: string;
-  currentId: string | undefined;
-  done: Set<string>;
-  po: { from: string; to: string }[];
-  pane: string;
-  snap: Snapshot | undefined;
-}) {
-  const actions = program.actions.filter((a) => a.thread === thread);
-  return (
-    <div className={`${styles.lane} pane-${pane}`} data-thread={thread}>
-      <p>Thread {thread}</p>
-      {actions.map((action) => (
-        <div
-          key={action.id}
-          className={styles.block}
-          data-current={action.id === currentId}
-          data-done={done.has(action.id) && action.id !== currentId}
-        >
-          {phraseForAction(action, snap?.observed ?? {})}
-          {po.some((e) => e.from === action.id) ? <div className={styles.po}>program order ↓</div> : null}
-        </div>
-      ))}
-    </div>
-  );
-}
-

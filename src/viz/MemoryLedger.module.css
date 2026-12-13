@@ -1,0 +1,40 @@
+.ledger {
+  border: 1px dashed var(--graphite);
+  padding: 0.5rem;
+  background: var(--ledger);
+}
+
+.cell {
+  font-family: var(--font-code);
+  padding: 0.35rem;
+}
+
+.cell[data-stale="true"] {
+  color: var(--ink);
+  outline: 2px dashed var(--stale);
+  font-weight: 700;
+  animation: stale 600ms var(--ease-move);
+}
+
+.mark {
+  display: inline-block;
+  margin-right: 0.35rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--stale);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+@keyframes stale {
+  from {
+    outline-width: 4px;
+  }
+  to {
+    outline-width: 2px;
+  }
+}
+
+html[data-motion="reduced"] .cell[data-stale="true"] {
+  animation: none;
+}

@@ -9,6 +9,7 @@ import { sceneDef } from "../content/catalog.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
+import { Playback } from "../viz/Playback.tsx";
 import { Stage } from "../viz/Stage.tsx";
 import styles from "./SceneRunner.module.css";
 
@@ -21,10 +22,6 @@ export function SceneRunner() {
   const stageProgramId = useSession((s) => s.stageProgramId);
   const stageOutcome = useSession((s) => s.stageOutcome);
   const showPo = useSession((s) => s.showPo);
-  const togglePlay = useSession((s) => s.togglePlay);
-  const stepBy = useSession((s) => s.stepBy);
-  const resetStage = useSession((s) => s.resetStage);
-  const skipToEnd = useSession((s) => s.skipToEnd);
   const finishBeat = useSession((s) => s.finishBeat);
   const shiftBeat = useSession((s) => s.shiftBeat);
   const setMaxStep = useSession((s) => s.setMaxStep);
@@ -85,29 +82,19 @@ export function SceneRunner() {
         </div>
         <div className={styles.stageCol}>
           {program && witness ? (
-            <Stage program={program} witness={witness} step={step} showPo={showPo} />
+            <Stage
+              program={program}
+              witness={witness}
+              step={step}
+              showPo={showPo}
+              failOutcome={def ? def.meta.failOutcome : undefined}
+            />
           ) : (
             <div className={styles.stage} role="region" aria-label="Empty stage. No thread actions yet.">
               <p>Pick a step to start the run.</p>
             </div>
           )}
-          <p>
-            Step {step}. {playing ? "Playing." : "Paused."}
-          </p>
-          <div className={styles.controls}>
-            <button type="button" onClick={togglePlay}>
-              {playing ? "Pause" : "Play"}
-            </button>
-            <button type="button" onClick={() => stepBy(1)}>
-              Step
-            </button>
-            <button type="button" onClick={resetStage}>
-              Reset
-            </button>
-            <button type="button" onClick={skipToEnd}>
-              Skip
-            </button>
-          </div>
+          <Playback />
         </div>
       </div>
     </section>

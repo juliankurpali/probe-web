@@ -1,0 +1,49 @@
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.lane {
+  border: 1px solid var(--graphite);
+  padding: 0.5rem;
+  min-height: 8rem;
+  background: var(--paper);
+}
+
+.lane[data-thread="t1"],
+.lane[data-thread="w"] {
+  border-color: var(--thread-a);
+}
+
+.lane[data-thread="t2"] {
+  border-color: var(--thread-b);
+}
+
+.block {
+  margin: 0.25rem 0;
+  padding: 0.2rem 0.35rem;
+  border-left: 3px solid var(--ink);
+  font-family: var(--font-code);
+  font-size: var(--step-16);
+}
+
+.block[data-done="true"] {
+  text-decoration: line-through;
+}
+
+.block[data-current="true"] {
+  outline: 2px solid var(--ink);
+}
+
+.then {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--graphite);
+}
+
+@media (max-width: 719px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
