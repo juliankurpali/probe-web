@@ -12,5 +12,5 @@
 
 .table th,
 .table td {
-  border-bottom: 1px solid var(--graphite);
+  border-bottom: 1px solid color-mix(in srgb, var(--graphite) 45%, transparent);
 }

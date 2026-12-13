@@ -1,17 +1,50 @@
 .panel {
-  border: 1px dashed var(--graphite);
+  border: 1px dashed color-mix(in srgb, var(--graphite) 70%, var(--ink));
+  color: var(--ink);
   padding: 0.75rem;
   margin: 0.75rem 0;
+  background: var(--paper);
 }
 
-.code {
-  font-family: var(--font-code);
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
-.code[data-reduced="true"] {
-  transition: opacity 120ms linear;
+.split pre {
+  margin: 0;
+  padding: 0.5rem;
+  background: var(--chassis);
+  overflow: auto;
 }
 
-.code[data-reduced="false"] {
-  transition: opacity 200ms var(--ease-move);
+.rewritten {
+  text-decoration: none;
+}
+
+.split:not([data-reduced="true"]) .rewritten code {
+  animation: hoist 1.6s var(--ease-move) 1 forwards;
+}
+
+@keyframes hoist {
+  from {
+    text-decoration-thickness: 0;
+  }
+  to {
+    text-decoration: none;
+    color: var(--memory);
+  }
+}
+
+html[data-motion="reduced"] .rewritten code {
+  animation: none;
+  color: var(--memory);
+  text-decoration: none;
+}
+
+@media (max-width: 719px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
 }

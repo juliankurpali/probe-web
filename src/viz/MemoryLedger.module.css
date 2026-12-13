@@ -5,13 +5,18 @@
   justify-content: flex-start;
   gap: 0.75rem;
   padding: 0.6rem;
-  background: var(--ledger);
+  background: color-mix(in srgb, var(--memory) 6%, var(--paper));
   min-height: 14rem;
 }
 
 .title {
   margin: 0;
   font-weight: 700;
+  font-family: var(--font-code);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--memory);
 }
 
 .cell {
@@ -20,19 +25,38 @@
   align-items: flex-start;
   gap: 0.2rem;
   padding: 0.75rem 0.6rem;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  border: 1px solid var(--memory);
+  background: var(--chassis);
+  box-shadow: 0 0 12px var(--glow);
+  position: relative;
+  overflow: hidden;
 }
 
 .cell[data-stale="true"] {
-  outline: 3px dashed var(--stale);
-  outline-offset: 2px;
+  border-color: var(--stale);
+  animation: ghost 600ms var(--ease-move) 1;
+}
+
+.cell[data-write="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--memory) 0%, transparent),
+    color-mix(in srgb, var(--memory) 45%, transparent),
+    transparent
+  );
+  animation: wipe 220ms var(--ease-move) 1;
+  pointer-events: none;
 }
 
 .key {
   font-family: var(--font-code);
   font-size: var(--step-16);
-  color: var(--graphite);
+  color: var(--ink);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .num {
@@ -40,11 +64,13 @@
   font-size: var(--step-32);
   font-weight: 700;
   line-height: 1;
+  color: var(--memory);
 }
 
 .stale {
   font-size: var(--step-16);
   font-weight: 700;
+  color: var(--stale);
 }
 
 .mark {
@@ -55,4 +81,37 @@
   border: 2px solid var(--stale);
   border-radius: 50%;
   vertical-align: middle;
+}
+
+@keyframes ghost {
+  0% {
+    box-shadow: 4px 0 0 var(--stale), 0 0 18px color-mix(in srgb, var(--stale) 45%, transparent);
+    transform: translateX(0);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  100% {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--stale) 25%, transparent);
+    transform: none;
+  }
+}
+
+@keyframes wipe {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+html[data-motion="reduced"] .cell[data-stale="true"] {
+  animation: none;
+  outline: 3px dashed var(--stale);
+}
+
+html[data-motion="reduced"] .cell[data-write="true"]::after {
+  animation: none;
+  content: none;
 }

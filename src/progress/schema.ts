@@ -82,7 +82,7 @@ export function defaultProgress(): StoredProgress {
     schema: 2,
     updatedAt: new Date().toISOString(),
     scenes,
-    settings: { motion: "system", theme: "system" },
+    settings: { motion: "system", theme: "dark" },
     intros: {},
   };
 }

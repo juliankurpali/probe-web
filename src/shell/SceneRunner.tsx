@@ -6,6 +6,7 @@ import { Understand } from "../beats/Understand.tsx";
 import { Verify } from "../beats/Verify.tsx";
 import { Visualize } from "../beats/Visualize.tsx";
 import { sceneDef } from "../content/catalog.ts";
+import { buildTrace } from "../model/trace.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
@@ -42,9 +43,16 @@ export function SceneRunner() {
 
   useEffect(() => {
     if (!playing) return;
-    const id = window.setInterval(() => advancePlay(), 400);
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      advancePlay();
+    }, 700);
     return () => window.clearInterval(id);
   }, [playing, advancePlay]);
+
+  const nextId =
+    program && witness ? buildTrace(program, witness).order[step] : undefined;
+  const nextThread = program?.actions.find((a) => a.id === nextId)?.thread;
 
   const liveLabel = BEAT_LABELS[beat];
 
@@ -96,7 +104,7 @@ export function SceneRunner() {
               <p>Pick a step to start the run.</p>
             </div>
           )}
-          <Playback />
+          <Playback nextThread={nextThread} />
         </div>
       </div>
     </section>

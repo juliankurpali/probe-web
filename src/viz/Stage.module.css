@@ -1,8 +1,93 @@
+.wrap {
+  animation: dock 400ms var(--ease-move);
+}
+
 .stage {
   position: relative;
-  border: 1px solid var(--ink);
+  min-height: 70vh;
   padding: 0;
+  color: var(--ink);
   background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--memory) 40%, transparent);
+  box-shadow: none;
+}
+
+html[data-theme="light"] .stage {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--memory) 35%, transparent);
+}
+
+.stage[data-fail="true"] {
+  animation: tickRed 600ms var(--ease-move) 1;
+}
+
+.bezel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--graphite) 40%, transparent);
+  font-family: var(--font-code);
+  font-size: var(--step-16);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  animation: enter 800ms var(--ease-move);
+}
+
+.led {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--graphite);
+}
+
+.led[data-on="play"] {
+  background: var(--memory);
+  box-shadow: 0 0 8px var(--glow);
+}
+
+.led[data-on="pause"] {
+  background: var(--thread-b);
+}
+
+.led[data-on="done"] {
+  background: var(--thread-a);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  list-style: none;
+  font-size: var(--step-16);
+  color: var(--ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+}
+
+.legend span {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.la {
+  background: var(--thread-a);
+}
+.lb {
+  background: var(--thread-b);
+}
+.lm {
+  background: var(--memory);
+}
+.ls {
+  background: var(--stale);
+}
+.lh {
+  background: var(--hb);
 }
 
 .bench {
@@ -10,6 +95,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr minmax(7rem, 9rem);
   isolation: isolate;
+  min-height: 16rem;
+  animation: enter 800ms var(--ease-move) 120ms both;
 }
 
 .tabs {
@@ -19,15 +106,46 @@
   margin-bottom: 0.5rem;
 }
 
-.caption {
-  margin: 0;
-  padding: 0.45rem 0.7rem;
-  font-size: var(--step-16);
-  color: var(--graphite);
-  border-top: 1px solid var(--graphite);
+@keyframes dock {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes tickRed {
+  0%,
+  100% {
+    box-shadow: 0 0 24px var(--glow);
+  }
+  40% {
+    box-shadow: 0 0 0 2px var(--stale), 0 0 28px color-mix(in srgb, var(--stale) 40%, transparent);
+  }
+}
+
+html[data-motion="reduced"] .wrap,
+html[data-motion="reduced"] .bezel,
+html[data-motion="reduced"] .bench,
+html[data-motion="reduced"] .stage[data-fail="true"] {
+  animation: none;
 }
 
 @media (max-width: 719px) {
+  .stage {
+    min-height: 18rem;
+  }
+
   .tabs {
     display: flex;
   }

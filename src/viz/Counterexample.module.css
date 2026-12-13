@@ -1,14 +1,23 @@
 .strip {
   margin: 0;
   padding: 0.6rem 0.7rem 0.75rem;
-  border-top: 1px solid var(--graphite);
+  border-top: 1px solid color-mix(in srgb, var(--graphite) 40%, transparent);
   list-style: none;
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .head {
-  font-family: var(--font-ui);
+  font-family: var(--font-code);
   font-weight: 700;
   margin: 0 0 0.4rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.strip[data-counterexample="fail"] .head {
+  color: var(--stale);
 }
 
 .steps {
@@ -24,7 +33,7 @@
   font-family: var(--font-code);
   font-size: 0.75rem;
   padding: 0.2rem 0.4rem;
-  border: 1px solid var(--graphite);
+  border: 1px solid color-mix(in srgb, var(--graphite) 50%, transparent);
   max-width: 11rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -32,10 +41,11 @@
 }
 
 .pill[data-current="true"] {
-  border-color: var(--ink);
-  box-shadow: inset 0 -3px 0 var(--ink);
+  border-color: var(--memory);
+  box-shadow: 0 0 8px var(--glow);
 }
 
 .pill[data-past="true"] {
-  color: var(--graphite);
+  color: var(--ink);
+  opacity: 0.9;
 }

@@ -1,13 +1,13 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(16rem, 68ch) 1fr;
+  grid-template-columns: minmax(16rem, 68ch) minmax(18rem, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
 
 .stage {
   min-height: 12rem;
-  border: 1px solid var(--graphite);
+  border: 1px solid color-mix(in srgb, var(--memory) 35%, transparent);
   padding: 1rem;
   background: var(--paper);
 }
@@ -32,8 +32,16 @@
 
 .title {
   font-size: var(--step-20);
-  font-family: var(--font-display);
+  font-family: var(--font-code);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin: 0 0 0.5rem;
+  color: var(--memory);
+}
+
+.stageCol {
+  position: sticky;
+  top: 0.5rem;
 }
 
 @media (max-width: 719px) {
@@ -44,12 +52,10 @@
   .stageCol,
   .stage {
     order: -1;
+    position: static;
   }
 
-  .controls {
-    position: sticky;
-    bottom: 0;
-    background: var(--paper);
-    padding: 0.5rem 0;
+  .layout > div:first-child {
+    padding-bottom: 5.5rem;
   }
 }

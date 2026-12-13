@@ -1,0 +1,39 @@
+.wrap {
+  max-width: 40rem;
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.25rem;
+}
+
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.seg button[aria-pressed="true"] {
+  border-color: var(--memory);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--ink);
+}
+
+.swatch[data-theme-preview="dark"] {
+  background: #07090d;
+}
+
+.swatch[data-theme-preview="light"] {
+  background: #eef4ef;
+}
+
+.swatch[data-theme-preview="system"] {
+  background: linear-gradient(90deg, #07090d 50%, #eef4ef 50%);
+}

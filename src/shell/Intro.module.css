@@ -1,0 +1,62 @@
+.screen {
+  min-height: calc(100vh - 5rem);
+  display: grid;
+  place-items: center;
+  gap: 1.25rem;
+  position: relative;
+  padding: 1rem 0 2rem;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--memory) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--memory) 12%, transparent) 1px, transparent 1px);
+  background-size: 6.25% 24px;
+  opacity: 0.45;
+}
+
+.panel {
+  position: relative;
+  max-width: 36rem;
+  width: 100%;
+  padding: 1.25rem 1.4rem;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--memory) 35%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, #000 55%, transparent);
+}
+
+.title {
+  font-family: var(--font-code);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: var(--step-32);
+  margin: 0 0 0.75rem;
+  color: var(--memory);
+}
+
+.enter {
+  border-color: var(--memory);
+  box-shadow: 0 0 16px var(--glow);
+}
+
+.link {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  min-height: 44px;
+  padding: 0.4rem 0;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--chassis) 80%, transparent);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 12;
+  overflow: auto;
+}

@@ -37,11 +37,17 @@ export function App() {
       if (route) go(route);
     };
     const onKey = (e: KeyboardEvent) => onProbeKey(e);
+    const onVis = () => {
+      document.documentElement.dataset.hidden = document.hidden ? "true" : "false";
+    };
+    onVis();
     window.addEventListener("hashchange", onHash);
     window.addEventListener("keydown", onKey);
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [go, hydrate]);
 

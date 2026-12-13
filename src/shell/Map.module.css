@@ -1,28 +1,51 @@
+.wrap {
+  max-width: 44rem;
+}
+
 .list {
   list-style: none;
-  margin: 0;
+  margin: 1.25rem 0 0;
   padding: 0;
-  max-width: 40rem;
+  position: relative;
 }
 
 .item {
-  margin: 0 0 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--graphite);
+  position: relative;
+  margin: 0 0 0.35rem;
+  padding: 0.7rem 0.85rem 0.7rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--graphite) 35%, transparent);
+  background: var(--paper);
+}
+
+.spine {
+  position: absolute;
+  left: -0.7rem;
+  top: -0.4rem;
+  bottom: -0.4rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--graphite) 45%, transparent);
+}
+
+.item[data-edge="true"] .spine {
+  background: var(--hb);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--hb) 50%, transparent);
 }
 
 .item[data-locked="true"] {
   color: var(--graphite);
+  opacity: 0.78;
 }
 
 .item[data-current="true"] {
-  box-shadow: inset 6px 0 0 var(--ink);
-  padding-left: 0.75rem;
-  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  border-color: var(--memory);
+  box-shadow: 0 0 0 1px var(--memory), 0 0 18px var(--glow);
+  animation: pulse 2.8s var(--ease-move) infinite;
 }
 
 .item[data-complete="true"] .mark {
-  background: var(--ink);
+  background: var(--memory);
+  border-color: var(--memory);
+  box-shadow: 0 0 8px var(--glow);
 }
 
 .row {
@@ -32,13 +55,15 @@
 }
 
 .num {
+  font-family: var(--font-code);
   font-variant-numeric: tabular-nums;
-  min-width: 1.5rem;
+  min-width: 1.75rem;
+  color: var(--graphite);
 }
 
 .mark {
-  width: 0.65rem;
-  height: 0.65rem;
+  width: 0.7rem;
+  height: 0.7rem;
   border: 1px solid var(--ink);
   border-radius: 50%;
   display: inline-block;
@@ -52,13 +77,70 @@
   padding: 0;
   min-height: 44px;
   text-align: left;
-  text-decoration: underline;
   cursor: pointer;
 }
 
 .canDo,
 .lockNote {
-  margin: 0.25rem 0 0 2.25rem;
+  margin: 0.25rem 0 0 2.5rem;
   color: var(--graphite);
   font-size: var(--step-16);
+}
+
+.sketch {
+  display: block;
+  height: 3px;
+  margin: 0.55rem 0 0 2.5rem;
+  background: color-mix(in srgb, var(--thread-a) 50%, var(--thread-b));
+  transform-origin: left;
+  transform: scaleX(0.25);
+}
+
+.item:hover .sketch,
+.item:focus-within .sketch {
+  animation: sketch 1.2s var(--ease-move);
+}
+
+.item[data-sketch="02-visibility"] .sketch {
+  background: var(--stale);
+}
+
+.item[data-sketch="03-volatile"] .sketch,
+.item[data-sketch="04-sync"] .sketch {
+  background: var(--hb);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px var(--memory), 0 0 10px var(--glow);
+  }
+  50% {
+    box-shadow: 0 0 0 3px var(--memory), 0 0 22px var(--glow);
+  }
+}
+
+@keyframes sketch {
+  0% {
+    transform: scaleX(0.2);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.35);
+    opacity: 0.7;
+  }
+}
+
+html[data-motion="reduced"] .item[data-current="true"],
+html[data-motion="reduced"] .item:hover .sketch,
+html[data-motion="reduced"] .item:focus-within .sketch {
+  animation: none;
+}
+
+html[data-motion="reduced"] .item[data-current="true"] {
+  box-shadow: 0 0 0 2px var(--memory);
 }

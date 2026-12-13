@@ -82,6 +82,7 @@ function Lane({
           key={action.id}
           className={styles.block}
           data-action-id={action.id}
+          data-kind={action.kind}
           data-current={action.id === currentId}
           data-done={done.has(action.id) && action.id !== currentId}
         >

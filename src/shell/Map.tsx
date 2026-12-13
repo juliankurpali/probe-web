@@ -20,13 +20,17 @@ export function Map() {
   };
 
   return (
-    <section>
+    <section className={styles.wrap}>
       <h1>Chapter map</h1>
-      <p>The Java Memory Model in eight scenes. Scene 1 is open. Later scenes unlock after you pass Apply.</p>
+      <p>
+        The Java Memory Model in eight scenes. Scene 1 is open. Later scenes unlock after you pass
+        Apply.
+      </p>
       <ol className={styles.list}>
-        {SCENES.map((scene) => {
+        {SCENES.map((scene, i) => {
           const locked = !isUnlocked(progress, scene.id);
           const complete = sceneProgressOf(progress, scene.id).applyPassed;
+          const prevComplete = i === 0 ? true : sceneProgressOf(progress, SCENES[i - 1]!.id).applyPassed;
           return (
             <li
               key={scene.id}
@@ -34,10 +38,13 @@ export function Map() {
               data-locked={locked}
               data-current={scene.id === nextId}
               data-complete={complete}
+              data-edge={prevComplete && (complete || scene.id === nextId)}
+              data-sketch={scene.id}
             >
+              <span className={styles.spine} aria-hidden="true" />
               <div className={styles.row}>
                 <span className={styles.num} aria-hidden="true">
-                  {scene.order}
+                  {String(scene.order).padStart(2, "0")}
                 </span>
                 <span className={styles.mark} aria-hidden="true" />
                 <button
@@ -56,6 +63,7 @@ export function Map() {
                   preview.
                 </p>
               ) : null}
+              <span className={styles.sketch} aria-hidden="true" />
             </li>
           );
         })}

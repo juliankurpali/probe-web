@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { applyImportedProgress, downloadProgress } from "../progress/exportImport.ts";
 import { useSession } from "../progress/store.ts";
+import styles from "./Settings.module.css";
 
 export function Settings() {
   const progress = useSession((s) => s.progress);
@@ -25,7 +26,7 @@ export function Settings() {
   };
 
   return (
-    <section>
+    <section className={styles.wrap}>
       <h1>Settings</h1>
       {!persistable ? (
         <p>Progress will not persist on this device.</p>
@@ -34,40 +35,59 @@ export function Settings() {
       )}
 
       <h2>Motion</h2>
-      <p>
-        <label>
-          Motion{" "}
-          <select
-            value={progress.settings.motion}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "system" || v === "reduced" || v === "full") setMotion(v);
-            }}
+      <div className={styles.seg} role="group" aria-label="Motion">
+        {(["system", "reduced", "full"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={progress.settings.motion === v}
+            onClick={() => setMotion(v)}
           >
-            <option value="system">System</option>
-            <option value="reduced">Reduced</option>
-            <option value="full">Full</option>
-          </select>
-        </label>
-      </p>
+            {v === "system" ? "System" : v === "reduced" ? "Reduced" : "Full"}
+          </button>
+        ))}
+      </div>
 
       <h2>Theme</h2>
-      <p>
-        <label>
-          Theme{" "}
-          <select
-            value={progress.settings.theme}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (v === "system" || v === "light" || v === "dark") setTheme(v);
-            }}
+      <div className={styles.seg} role="group" aria-label="Theme">
+        {(["system", "light", "dark"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={progress.settings.theme === v}
+            onClick={() => setTheme(v)}
           >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-      </p>
+            {v === "system" ? "System" : v === "light" ? "Light" : "Dark"}
+            <span className={styles.swatch} data-theme-preview={v} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <select
+        className="visually-hidden"
+        aria-label="Theme"
+        value={progress.settings.theme}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === "system" || v === "light" || v === "dark") setTheme(v);
+        }}
+      >
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <select
+        className="visually-hidden"
+        aria-label="Motion"
+        value={progress.settings.motion}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === "system" || v === "reduced" || v === "full") setMotion(v);
+        }}
+      >
+        <option value="system">System</option>
+        <option value="reduced">Reduced</option>
+        <option value="full">Full</option>
+      </select>
 
       <h2>Progress</h2>
       <p>

@@ -14,11 +14,14 @@ export function JitPanel() {
         A racy loop <code>while (!flag) {"{}"}</code> may be rewritten as a read hoisted out of the
         loop, then <code>while (true)</code>.
       </p>
-      <p className={styles.code} data-reduced={reduced}>
-        {reduced
-          ? "if (!flag) while (true) {}"
-          : "while (!flag) {} becomes if (!flag) while (true) {}"}
-      </p>
+      <div className={styles.split} data-reduced={reduced}>
+        <pre>
+          <code>while (!flag) {"{}"}</code>
+        </pre>
+        <pre className={styles.rewritten}>
+          <code>if (!flag) while (true) {"{}"}</code>
+        </pre>
+      </div>
     </aside>
   );
 }

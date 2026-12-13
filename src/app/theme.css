@@ -1,19 +1,21 @@
-:root {
-  --paper: #f2f4f5;
-  --ink: #15191d;
-  /* Spec §3.3 listed #6B7680. #4e5963 is the AA body-on-paper graphite (4.5:1). */
-  --graphite: #4e5963;
-  --thread-a: #2b5fd9;
-  --thread-b: #c9742a;
-  --stale: #b3261e;
-  --hb: #1f4e79;
-  --grid: color-mix(in srgb, var(--graphite) 22%, transparent);
-  --ledger: color-mix(in srgb, var(--ink) 4%, var(--paper));
-  --cache: color-mix(in srgb, var(--thread-a) 10%, var(--paper));
+:root,
+[data-theme="dark"] {
+  --chassis: #07090d;
+  --paper: #0e1412;
+  --ink: #e7f6ee;
+  --graphite: #c5d4cc;
+  --thread-a: #3ee0ff;
+  --thread-b: #ffb020;
+  --memory: #b6ff4a;
+  --stale: #ff6b5c;
+  --hb: #f3e2b3;
+  --glow: color-mix(in srgb, var(--memory) 35%, transparent);
   --ease-move: cubic-bezier(0.2, 0, 0, 1);
   --dur: 200ms;
+  --dur-step: 220ms;
+  --dur-route: 350ms;
   --font-ui: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --font-display: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", serif;
+  --font-display: "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
   --step-44: 44px;
   --step-32: 32px;
@@ -23,17 +25,17 @@
   --step-16: 16px;
 }
 
-[data-theme="dark"] {
-  --paper: #101418;
-  --ink: #e8ecef;
-  --graphite: #8c98a3;
-  --thread-a: #7aa6ff;
-  --thread-b: #f0a662;
-  --stale: #ff8a80;
-  --hb: #9ec5ff;
-  --grid: color-mix(in srgb, var(--graphite) 35%, transparent);
-  --ledger: color-mix(in srgb, var(--ink) 8%, var(--paper));
-  --cache: color-mix(in srgb, var(--thread-a) 16%, var(--paper));
+html[data-theme="light"] {
+  --chassis: #e7eee8;
+  --paper: #f4f7f4;
+  --ink: #101614;
+  --graphite: #3d4c44;
+  --thread-a: #00708a;
+  --thread-b: #8a5000;
+  --memory: #215400;
+  --stale: #9b1c14;
+  --hb: #5c4714;
+  --glow: color-mix(in srgb, var(--memory) 18%, transparent);
 }
 
 html,
@@ -41,35 +43,58 @@ body,
 #root {
   margin: 0;
   min-height: 100%;
-  background: var(--paper);
+  background: var(--chassis);
   color: var(--ink);
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-html[data-theme="dark"] {
-  color-scheme: dark;
+html[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
   font-family: var(--font-ui);
   font-size: var(--step-18);
   line-height: 1.55;
+  background-color: var(--chassis);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      color-mix(in srgb, var(--ink) 5%, transparent) 3px,
+      color-mix(in srgb, var(--ink) 5%, transparent) 4px
+    ),
+    linear-gradient(to right, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, #000 45%, transparent) 100%);
+  background-size: auto, 48px 48px, 48px 48px, 100% 100%;
+  background-attachment: fixed;
+}
+
+html[data-motion="reduced"] body,
+html[data-hidden="true"] body {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--memory) 7%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, #000 45%, transparent) 100%);
+  background-size: 48px 48px, 48px 48px, 100% 100%;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.2;
+  letter-spacing: 0.02em;
 }
 
 h1 {
   font-size: var(--step-44);
-  font-weight: 700;
 }
 
 h2 {
@@ -91,7 +116,7 @@ pre {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--memory);
   outline-offset: 2px;
 }
 
@@ -105,15 +130,21 @@ input[type="file"] {
 button {
   background: var(--paper);
   color: var(--ink);
-  border: 1px solid var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
   padding: 0.55rem 0.9rem;
   min-height: 44px;
   cursor: pointer;
+  transition: box-shadow 120ms var(--ease-move), border-color 120ms var(--ease-move);
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--memory);
+  box-shadow: 0 0 12px var(--glow);
 }
 
 button:disabled {
   color: var(--graphite);
-  border-color: var(--graphite);
+  border-color: color-mix(in srgb, var(--graphite) 50%, transparent);
   cursor: not-allowed;
 }
 
@@ -171,4 +202,10 @@ html[data-motion="reduced"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 120ms !important;
   scroll-behavior: auto !important;
+}
+
+html[data-hidden="true"] *,
+html[data-hidden="true"] *::before,
+html[data-hidden="true"] *::after {
+  animation-play-state: paused !important;
 }

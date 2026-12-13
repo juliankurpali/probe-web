@@ -1,7 +1,7 @@
 import { useSession } from "../progress/store.ts";
 import styles from "./Playback.module.css";
 
-export function Playback() {
+export function Playback({ nextThread }: { nextThread?: string | undefined }) {
   const playing = useSession((s) => s.playing);
   const step = useSession((s) => s.step);
   const togglePlay = useSession((s) => s.togglePlay);
@@ -9,26 +9,26 @@ export function Playback() {
   const resetStage = useSession((s) => s.resetStage);
   const skipToEnd = useSession((s) => s.skipToEnd);
   const replayStage = useSession((s) => s.replayStage);
-
   return (
     <div className={styles.bar}>
       <p>
         Step {step}. {playing ? "Playing." : "Paused."}
+        {nextThread ? ` Thread ${nextThread} is next.` : step > 0 ? " This run is finished." : ""}
       </p>
       <div className={styles.row}>
-        <button type="button" onClick={togglePlay}>
-          {playing ? "Pause" : "Play"}
-        </button>
-        <button type="button" onClick={() => stepBy(1)}>
+        <button type="button" className={styles.step} data-thread={nextThread} onClick={() => stepBy(1)}>
           Step
         </button>
-        <button type="button" onClick={resetStage}>
+        <button type="button" aria-pressed={playing} onClick={togglePlay}>
+          {playing ? "Pause" : "Play"}
+        </button>
+        <button type="button" className={styles.quiet} onClick={resetStage}>
           Reset
         </button>
-        <button type="button" onClick={skipToEnd}>
+        <button type="button" className={styles.quiet} onClick={skipToEnd}>
           Skip
         </button>
-        <button type="button" onClick={replayStage}>
+        <button type="button" className={styles.quiet} onClick={replayStage}>
           Replay
         </button>
       </div>

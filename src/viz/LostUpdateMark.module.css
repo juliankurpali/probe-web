@@ -1,0 +1,96 @@
+.mark {
+  width: min(100%, 22rem);
+  height: auto;
+  display: block;
+}
+
+.cell {
+  fill: var(--paper);
+  stroke: var(--memory);
+  stroke-width: 1.5;
+}
+
+.value {
+  fill: var(--stale);
+  font-family: var(--font-code);
+  font-size: 16px;
+}
+
+.addr {
+  fill: var(--graphite);
+  font-family: var(--font-code);
+  font-size: 14px;
+}
+
+.trailA {
+  fill: none;
+  stroke: var(--thread-a);
+  stroke-width: 2;
+}
+
+.trailB {
+  fill: none;
+  stroke: var(--thread-b);
+  stroke-width: 2;
+}
+
+.capA {
+  fill: var(--thread-a);
+  font-family: var(--font-code);
+  font-size: 14px;
+}
+
+.capB {
+  fill: var(--thread-b);
+  font-family: var(--font-code);
+  font-size: 14px;
+}
+
+.lost {
+  fill: var(--stale);
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.mark:not([data-reduced="true"]) .trailA {
+  stroke-dasharray: 96;
+  animation: race 2.4s var(--ease-move) infinite;
+}
+
+.mark:not([data-reduced="true"]) .trailB {
+  stroke-dasharray: 96;
+  animation: race 2.4s var(--ease-move) 0.15s infinite;
+}
+
+.mark:not([data-reduced="true"]) .cell {
+  animation: flash 2.4s var(--ease-move) infinite;
+}
+
+@keyframes race {
+  0% {
+    stroke-dashoffset: 96;
+  }
+  40%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flash {
+  0%,
+  45% {
+    stroke: var(--memory);
+  }
+  55% {
+    stroke: var(--stale);
+  }
+  100% {
+    stroke: var(--memory);
+  }
+}
+
+html[data-motion="reduced"] .mark .trailA,
+html[data-motion="reduced"] .mark .trailB,
+html[data-motion="reduced"] .mark .cell {
+  animation: none;
+}

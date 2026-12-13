@@ -1,4 +1,5 @@
 import { useSession } from "../progress/store.ts";
+import styles from "./HelpOverlay.module.css";
 
 const ROWS: { key: string; action: string }[] = [
   { key: "Space", action: "Play or pause the stage" },
@@ -22,33 +23,8 @@ export function HelpOverlay() {
   if (!open) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="help-title"
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "color-mix(in srgb, var(--ink) 40%, transparent)",
-        display: "grid",
-        alignItems: "start",
-        justifyItems: "center",
-        padding: "1rem",
-        overflow: "auto",
-      }}
-    >
-      <div
-        style={{
-          background: "var(--paper)",
-          color: "var(--ink)",
-          maxWidth: "36rem",
-          width: "100%",
-          maxHeight: "90vh",
-          overflow: "auto",
-          padding: "1.25rem",
-          border: "1px solid var(--ink)",
-        }}
-      >
+    <div className={styles.scrim} role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div className={styles.panel}>
         <h2 id="help-title">Keys</h2>
         <p>
           <button type="button" onClick={() => setHelp(false)}>

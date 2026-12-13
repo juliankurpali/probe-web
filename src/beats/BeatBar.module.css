@@ -5,7 +5,7 @@
   align-items: center;
   position: sticky;
   top: 0;
-  background: var(--paper);
+  background: var(--chassis);
   padding: 0.35rem 0;
   z-index: 2;
 }
@@ -19,7 +19,8 @@
 }
 
 .beat[data-current="true"] {
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--memory);
+  color: var(--memory);
 }
 
 .dot {
@@ -33,7 +34,8 @@
 }
 
 .beat[data-done="true"] .dot {
-  background: var(--ink);
+  background: var(--memory);
+  border-color: var(--memory);
 }
 
 .note {
