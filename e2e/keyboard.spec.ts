@@ -4,6 +4,7 @@ test("keyboard path: scene beats, reset, help, map digits", async ({ page }) => 
   await page.goto("/");
   await page.getByRole("button", { name: "Start with scene 1" }).click();
   await expect(page.getByRole("heading", { name: "Understand" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip intro" }).click();
 
   await page.keyboard.press("Shift+ArrowRight");
   await expect(page.getByRole("heading", { name: "Visualize" })).toBeVisible();
@@ -14,6 +15,12 @@ test("keyboard path: scene beats, reset, help, map digits", async ({ page }) => 
   await page.keyboard.press(" ");
   await page.keyboard.press("r");
   await expect(page.getByText(/Step 0/)).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText(/Step 1/)).toBeVisible();
+  await page.keyboard.press("Home");
+  await expect(page.getByText(/Step 0/)).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(page.getByText(/Step 0/)).not.toBeVisible();
 
   await page.keyboard.press("?");
   await expect(page.getByRole("dialog", { name: "Keys" })).toBeVisible();

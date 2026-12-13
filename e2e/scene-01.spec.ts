@@ -10,6 +10,7 @@ async function startScene1(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Start with scene 1" }).click();
   await expect(page.getByRole("heading", { name: "Understand" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip intro" }).click();
 }
 
 test.describe("scene 1 path", () => {
