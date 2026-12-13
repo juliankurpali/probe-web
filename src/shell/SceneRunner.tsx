@@ -11,6 +11,7 @@ import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
 import { lessonGoal } from "../beats/lessonGoals.ts";
+import { effectiveMotion } from "../lib/reducedMotion.ts";
 import { topicForScene } from "../topics/index.ts";
 import { Playback } from "../viz/Playback.tsx";
 import { Stage } from "../viz/Stage.tsx";
@@ -27,6 +28,9 @@ export function SceneRunner() {
   const showPo = useSession((s) => s.showPo);
   const setMaxStep = useSession((s) => s.setMaxStep);
   const advancePlay = useSession((s) => s.advancePlay);
+  const replayStage = useSession((s) => s.replayStage);
+  const motion = useSession((s) => s.progress.settings.motion);
+  const introSeen = useSession((s) => Boolean(s.progress.intros[sceneId]?.seen));
   const scene = sceneById(sceneId);
   const def = sceneDef(sceneId);
   const locked = !isUnlocked(progress, sceneId);
@@ -39,6 +43,15 @@ export function SceneRunner() {
   useEffect(() => {
     if (program && witness) setMaxStep(traceLength(program, witness));
   }, [program, witness, setMaxStep]);
+
+  useEffect(() => {
+    if (effectiveMotion(motion) === "reduced") return;
+    if (beat === "visualize") {
+      replayStage();
+      return;
+    }
+    if (beat === "understand" && !introSeen) replayStage();
+  }, [beat, sceneId, motion, replayStage, introSeen]);
 
   useEffect(() => {
     if (!playing) return;
@@ -55,8 +68,7 @@ export function SceneRunner() {
 
   const liveLabel = BEAT_LABELS[beat];
   const topic = topicForScene(sceneId);
-  const pictureOpen = useSession((s) => s.pictureOpen);
-  const showStage = beat !== "understand" || pictureOpen;
+  const showStage = true;
 
   const stageBlock = (
     <div className={styles.stageCol}>
@@ -105,9 +117,8 @@ export function SceneRunner() {
       </header>
 
       <div className={styles.layout}>
-        {showStage && (beat === "visualize" || beat === "experiment") ? stageBlock : null}
+        {showStage ? stageBlock : null}
         {copyBlock}
-        {showStage && beat !== "visualize" && beat !== "experiment" ? stageBlock : null}
       </div>
       <BeatBar />
     </section>

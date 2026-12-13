@@ -26,11 +26,7 @@ export function Understand({ scene }: { scene: SceneDef }) {
     <div className={panelStyles.panel}>
       <h2>Understand</h2>
       <p className={styles.ask}>{scene.meta.question}</p>
-      <div className={panelStyles.prose}>
-        {copy.split("\n\n").map((p) => (
-          <p key={p.slice(0, 40)}>{p}</p>
-        ))}
-      </div>
+      <p>{copy.split("\n\n")[0]}</p>
       <p className={styles.codeLabel}>The program</p>
       <pre tabIndex={0}>
         <code>{javaPreview(scene, { field: "plain", synchronized: false })}</code>

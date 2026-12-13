@@ -102,10 +102,89 @@ html[data-theme="light"] .stage {
 .bench {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr minmax(7rem, 9rem);
+  grid-template-columns: 1fr minmax(8rem, 11rem) 1fr;
   isolation: isolate;
-  min-height: 16rem;
-  animation: enter 800ms var(--ease-move) 120ms both;
+  min-height: 18rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--thread-a) 10%, transparent), transparent 42%),
+    var(--paper);
+}
+
+.bench [data-pane="a"] {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.bench [data-pane="m"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.bench [data-pane="b"] {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.moment {
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  font-size: var(--step-20);
+  font-weight: 700;
+  line-height: 1.35;
+  max-width: none;
+}
+
+.flight {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 42%;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-code);
+  font-weight: 700;
+  font-size: var(--step-18);
+  pointer-events: none;
+  animation: fly-read-t1 720ms var(--ease-move) both;
+}
+
+.flight[data-kind="read"][data-thread="t2"] {
+  animation-name: fly-read-t2;
+}
+
+.flight[data-kind="write"][data-thread="t1"] {
+  animation-name: fly-write-t1;
+}
+
+.flight[data-kind="write"][data-thread="t2"] {
+  animation-name: fly-write-t2;
+}
+
+@keyframes fly-read-t1 {
+  0% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  100% { transform: translate(calc(-50% - 9rem), -50%) scale(0.7); opacity: 0; }
+}
+
+@keyframes fly-read-t2 {
+  0% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  100% { transform: translate(calc(-50% + 9rem), -50%) scale(0.7); opacity: 0; }
+}
+
+@keyframes fly-write-t1 {
+  0% { transform: translate(calc(-50% - 9rem), -50%) scale(0.7); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+}
+
+@keyframes fly-write-t2 {
+  0% { transform: translate(calc(-50% + 9rem), -50%) scale(0.7); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
 }
 
 .tabs {
@@ -146,6 +225,7 @@ html[data-theme="light"] .stage {
 html[data-motion="reduced"] .wrap,
 html[data-motion="reduced"] .bezel,
 html[data-motion="reduced"] .bench,
+html[data-motion="reduced"] .flight,
 html[data-motion="reduced"] .stage[data-fail="true"] {
   animation: none;
 }
@@ -161,6 +241,13 @@ html[data-motion="reduced"] .stage[data-fail="true"] {
 
   .bench {
     grid-template-columns: 1fr;
+  }
+
+  .bench [data-pane="a"],
+  .bench [data-pane="b"],
+  .bench [data-pane="m"] {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .bench[data-tab="a"] [data-pane="b"],

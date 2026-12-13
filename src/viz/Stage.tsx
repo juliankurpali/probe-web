@@ -1,10 +1,13 @@
 import { useMemo, useRef, useState } from "react";
+import { effectiveMotion } from "../lib/reducedMotion.ts";
 import { buildHappensBefore } from "../model/happensBefore.ts";
 import { buildTrace } from "../model/trace.ts";
 import type { Program, Witness } from "../model/types.ts";
+import { useSession } from "../progress/store.ts";
 import { Counterexample } from "./Counterexample.tsx";
 import { HbArrows } from "./HbArrows.tsx";
 import { MemoryLedger } from "./MemoryLedger.tsx";
+import { phraseForAction } from "./phrases.ts";
 import { snapshotDescription, staleOnSnapshot } from "./stale.ts";
 import { ThreadLanes } from "./ThreadLanes.tsx";
 import styles from "./Stage.module.css";
@@ -41,6 +44,17 @@ export function Stage({
       ? currentAction.target
       : undefined;
   const bench = useRef<HTMLDivElement>(null);
+  const motion = useSession((s) => s.progress.settings.motion);
+  const reduced = effectiveMotion(motion) === "reduced";
+  const flight =
+    currentAction && (currentAction.kind === "read" || currentAction.kind === "write")
+      ? currentAction.kind === "read"
+        ? snap?.observed[currentAction.id]
+        : snap?.memory[currentAction.target]
+      : undefined;
+  const moment = currentAction
+    ? phraseForAction(currentAction, snap?.observed ?? {})
+    : "Press play. Watch one number move between the threads.";
 
   return (
     <div className={styles.wrap}>
@@ -74,7 +88,18 @@ export function Stage({
           />
           <MemoryLedger memory={snap?.memory ?? {}} stale={stale} lastWritten={lastWritten} />
           <HbArrows program={program} witness={witness} showPo={showPo} host={bench} tick={step} />
+          {!reduced && flight !== undefined && currentAction ? (
+            <span
+              key={currentAction.id}
+              className={styles.flight}
+              data-kind={currentAction.kind}
+              data-thread={currentAction.thread}
+            >
+              {flight}
+            </span>
+          ) : null}
         </div>
+        <p className={styles.moment}>{moment}</p>
         <details className={styles.schedule}>
           <summary>Steps in this run</summary>
           <Counterexample

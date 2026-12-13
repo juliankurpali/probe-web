@@ -4,6 +4,7 @@ import { enumerateOutcomes, outcomeList } from "../model/enumerate.ts";
 import { buildTrace } from "../model/trace.ts";
 import type { Program, Witness } from "../model/types.ts";
 import { anyWitness, witnessFor } from "../model/witness.ts";
+import { effectiveMotion } from "../lib/reducedMotion.ts";
 import { staleOnSnapshot } from "../viz/stale.ts";
 import { useSession } from "../progress/store.ts";
 import panelStyles from "./BeatPanel.module.css";
@@ -19,6 +20,8 @@ interface Lens {
 export function Visualize({ scene }: { scene: SceneDef }) {
   const setStageView = useSession((s) => s.setStageView);
   const seek = useSession((s) => s.seek);
+  const replayStage = useSession((s) => s.replayStage);
+  const motion = useSession((s) => s.progress.settings.motion);
   const lenses = lensesFor(scene);
   const [id, setId] = useState(lenses[0]?.id ?? scene.meta.brokenProgram);
   const lens = lenses.find((l) => l.id === id) ?? lenses[0];
@@ -37,8 +40,9 @@ export function Visualize({ scene }: { scene: SceneDef }) {
     const witness = witnessFor(program, lensOutcome) ?? anyWitness(program);
     if (!witness) return;
     setStageView(lensId, witness.outcome, true);
-    seek(cueStep(program, witness));
-  }, [program, lensId, lensOutcome, setStageView, seek]);
+    if (effectiveMotion(motion) === "reduced") seek(cueStep(program, witness));
+    else replayStage();
+  }, [program, lensId, lensOutcome, setStageView, seek, replayStage, motion]);
 
   return (
     <div className={panelStyles.panel}>
