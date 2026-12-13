@@ -4,6 +4,7 @@ import { toHash } from "../app/routes.ts";
 import { applyMotionAttr } from "../lib/reducedMotion.ts";
 import { applyThemeAttr } from "../lib/theme.ts";
 import { BEATS, SCENE_IDS, type BeatId, type SceneId } from "../scenes/index.ts";
+import type { IntroState } from "./schema.ts";
 import { writeProgress } from "./persist.ts";
 import {
   defaultProgress,
@@ -41,6 +42,7 @@ interface SessionActions {
   resetStage: () => void;
   skipToEnd: () => void;
   replayStage: () => void;
+  markIntro: (sceneId: SceneId, state: IntroState) => void;
   finishBeat: () => void;
   setHelp: (open: boolean) => void;
   setIntro: (open: boolean) => void;
@@ -158,6 +160,15 @@ export const useSession = create<SessionState & SessionActions>((set, get) => ({
   resetStage: () => set({ step: 0, playing: false }),
   skipToEnd: () => set((s) => ({ playing: false, step: s.maxStep })),
   replayStage: () => set({ step: 0, playing: true }),
+  markIntro: (sceneId, state) => {
+    const { progress, persistable } = get();
+    set({
+      progress: persist(
+        { ...progress, intros: { ...progress.intros, [sceneId]: state } },
+        persistable,
+      ),
+    });
+  },
 
   finishBeat: () => {
     const { sceneId, beat, persistable, progress } = get();

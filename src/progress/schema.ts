@@ -5,6 +5,10 @@ export const STORAGE_KEY = "probe:v1";
 export const BACKUP_KEY = "probe:v1:backup";
 
 const BeatState = z.enum(["seen", "done"]).nullable();
+const SettingsSchema = z.object({
+  motion: z.enum(["system", "reduced", "full"]),
+  theme: z.enum(["system", "light", "dark"]),
+});
 
 export const SceneProgressSchema = z.object({
   beats: z.object({
@@ -29,17 +33,28 @@ export const SceneProgressSchema = z.object({
   completedAt: z.string().nullable(),
 });
 
-export const StoredProgressSchema = z.object({
+export const IntroStateSchema = z.object({
+  seen: z.boolean(),
+  skipped: z.boolean(),
+});
+
+const ProgressV1Schema = z.object({
   schema: z.literal(1),
   updatedAt: z.string(),
   scenes: z.record(z.string(), SceneProgressSchema),
-  settings: z.object({
-    motion: z.enum(["system", "reduced", "full"]),
-    theme: z.enum(["system", "light", "dark"]),
-  }),
+  settings: SettingsSchema,
+});
+
+export const StoredProgressSchema = z.object({
+  schema: z.literal(2),
+  updatedAt: z.string(),
+  scenes: z.record(z.string(), SceneProgressSchema),
+  settings: SettingsSchema,
+  intros: z.record(z.string(), IntroStateSchema),
 });
 
 export type SceneProgress = z.infer<typeof SceneProgressSchema>;
+export type IntroState = z.infer<typeof IntroStateSchema>;
 export type StoredProgress = z.infer<typeof StoredProgressSchema>;
 
 export function emptySceneProgress(): SceneProgress {
@@ -64,10 +79,25 @@ export function defaultProgress(): StoredProgress {
   const scenes: StoredProgress["scenes"] = {};
   for (const id of SCENE_IDS) scenes[id] = emptySceneProgress();
   return {
-    schema: 1,
+    schema: 2,
     updatedAt: new Date().toISOString(),
     scenes,
     settings: { motion: "system", theme: "system" },
+    intros: {},
+  };
+}
+
+export function migrateProgress(raw: unknown): StoredProgress | null {
+  const v2 = StoredProgressSchema.safeParse(raw);
+  if (v2.success) return v2.data;
+  const v1 = ProgressV1Schema.safeParse(raw);
+  if (!v1.success) return null;
+  return {
+    schema: 2,
+    updatedAt: v1.data.updatedAt,
+    scenes: v1.data.scenes,
+    settings: v1.data.settings,
+    intros: {},
   };
 }
 
@@ -82,4 +112,3 @@ export function beatState(
 ): "seen" | "done" | null {
   return sceneProgressOf(progress, id).beats[beat];
 }
-

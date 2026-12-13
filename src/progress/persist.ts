@@ -1,8 +1,8 @@
 import {
   BACKUP_KEY,
   STORAGE_KEY,
-  StoredProgressSchema,
   defaultProgress,
+  migrateProgress,
   type StoredProgress,
 } from "./schema.ts";
 
@@ -48,8 +48,8 @@ export function loadProgress(): LoadResult {
   }
   try {
     const parsed: unknown = JSON.parse(raw);
-    const ok = StoredProgressSchema.safeParse(parsed);
-    if (ok.success) return { progress: ok.data, notice: null, persistable: true };
+    const migrated = migrateProgress(parsed);
+    if (migrated) return { progress: migrated, notice: null, persistable: true };
     s.setItem(BACKUP_KEY, raw);
     s.removeItem(STORAGE_KEY);
     return {

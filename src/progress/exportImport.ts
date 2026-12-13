@@ -1,4 +1,4 @@
-import { StoredProgressSchema, type StoredProgress } from "./schema.ts";
+import { migrateProgress, type StoredProgress } from "./schema.ts";
 import { writeProgress } from "./persist.ts";
 
 export function progressToJson(progress: StoredProgress): string {
@@ -8,8 +8,7 @@ export function progressToJson(progress: StoredProgress): string {
 export function parseImportedProgress(text: string): StoredProgress | null {
   try {
     const parsed: unknown = JSON.parse(text);
-    const ok = StoredProgressSchema.safeParse(parsed);
-    return ok.success ? ok.data : null;
+    return migrateProgress(parsed);
   } catch {
     return null;
   }
@@ -17,7 +16,8 @@ export function parseImportedProgress(text: string): StoredProgress | null {
 
 export function mergeProgress(current: StoredProgress, incoming: StoredProgress): StoredProgress {
   return {
-    schema: 1,
+    schema: 2,
+    intros: { ...current.intros, ...incoming.intros },
     updatedAt: new Date().toISOString(),
     settings: incoming.settings,
     scenes: { ...current.scenes, ...incoming.scenes },

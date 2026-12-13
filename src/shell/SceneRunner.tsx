@@ -9,6 +9,7 @@ import { sceneDef } from "../content/catalog.ts";
 import { anyWitness, traceLength, witnessFor } from "../model/witness.ts";
 import { isUnlocked, useSession } from "../progress/store.ts";
 import { BEAT_LABELS, sceneById } from "../scenes/index.ts";
+import { SceneIntro } from "./SceneIntro.tsx";
 import { Playback } from "../viz/Playback.tsx";
 import { Stage } from "../viz/Stage.tsx";
 import styles from "./SceneRunner.module.css";
@@ -53,6 +54,7 @@ export function SceneRunner() {
         Scene {scene.order}: {scene.title}
       </h1>
       <BeatBar />
+      <SceneIntro sceneId={sceneId} />
       {preview ? <p>This scene is locked. Experiment is a read-only preview.</p> : null}
 
       <div className={styles.layout}>
