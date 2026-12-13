@@ -54,7 +54,7 @@ export function Stage({
       </div>
       <div className={styles.stage} role="region" aria-label={desc} data-stale={stale.length > 0}>
         <div className={styles.bench} data-tab={tab}>
-          <ThreadLanes program={program} currentId={currentId} done={done} tab={tab} />
+          <ThreadLanes program={program} currentId={currentId} done={done} tab={tab} snap={snap} />
           <MemoryLedger memory={snap?.memory ?? {}} stale={stale} />
         </div>
         <HbArrows program={program} witness={witness} showPo={showPo} />

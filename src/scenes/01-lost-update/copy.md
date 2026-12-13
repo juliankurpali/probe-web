@@ -6,6 +6,8 @@ Two threads each add one to the same counter, then the main thread joins them an
 
 Guess the totals first. Then step the failing run. Virtual threads (Java 21) change how many threads you can start. They do not change these memory rules.
 
+The bench plays a run the model allows where the total is 1. Skip intro if you want to guess before the stage moves.
+
 ## Visualize
 
 Each increment is a read of `count` and a write of that value plus one. Program-order arrows stay inside a thread.

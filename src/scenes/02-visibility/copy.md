@@ -6,6 +6,8 @@ The model can say a read may be stale. It cannot say the loop never terminates.
 
 The panel titled "What the compiler may do" is a JIT story. It is not model output.
 
+The bench plays a plain-flag run the model allows: r1=1 then r2=0. Skip intro if you want to guess before the stage moves.
+
 ## Visualize
 
 A plain read of the flag may see the initial 0 even after the write exists in the program.
