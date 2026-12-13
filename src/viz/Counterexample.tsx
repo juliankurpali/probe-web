@@ -17,19 +17,31 @@ export function Counterexample({
 }) {
   const byId = new Map(program.actions.map((a) => [a.id, a]));
   return (
-    <ol className={styles.list} data-counterexample={failing ? "fail" : "run"}>
-      <li className={styles.head}>
+    <div className={styles.strip} data-counterexample={failing ? "fail" : "run"}>
+      <p className={styles.head}>
         {failing ? `Failing run ${witness.outcome}` : `This run ${witness.outcome}`}
-      </li>
-      {order.map((id, i) => {
-        const action = byId.get(id);
-        if (!action) return null;
-        return (
-          <li key={id} data-current={i === step - 1}>
-            {i + 1}. {phraseForAction(action)}
-          </li>
-        );
-      })}
-    </ol>
+      </p>
+      <ol className={styles.steps}>
+        {order.map((id, i) => {
+          const action = byId.get(id);
+          if (!action) return null;
+          return (
+            <li
+              key={id}
+              className={styles.pill}
+              data-current={i === step - 1}
+              data-past={i < step - 1}
+              title={phraseForAction(action)}
+            >
+              {i + 1} {short(action.kind, action.thread)}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
+}
+
+function short(kind: string, thread: string): string {
+  return `${thread} ${kind}`;
 }

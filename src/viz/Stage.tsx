@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { buildHappensBefore } from "../model/happensBefore.ts";
 import { buildTrace } from "../model/trace.ts";
 import type { Program, Witness } from "../model/types.ts";
-import { CacheLanes } from "./CacheLanes.tsx";
 import { Counterexample } from "./Counterexample.tsx";
 import { HbArrows } from "./HbArrows.tsx";
 import { MemoryLedger } from "./MemoryLedger.tsx";
@@ -36,6 +35,7 @@ export function Stage({
   const done = new Set(trace.order.slice(0, step));
   const rel = buildHappensBefore(program, witness.syncOrder);
   const failing = Boolean(failOutcome && witness.outcome === failOutcome);
+  const bench = useRef<HTMLDivElement>(null);
 
   return (
     <div>
@@ -53,12 +53,18 @@ export function Stage({
         </button>
       </div>
       <div className={styles.stage} role="region" aria-label={desc} data-stale={stale.length > 0}>
-        <div className={styles.bench} data-tab={tab}>
-          <ThreadLanes program={program} currentId={currentId} done={done} tab={tab} snap={snap} />
+        <div className={styles.bench} data-tab={tab} ref={bench}>
+          <ThreadLanes
+            program={program}
+            witness={witness}
+            currentId={currentId}
+            done={done}
+            tab={tab}
+            snap={snap}
+          />
           <MemoryLedger memory={snap?.memory ?? {}} stale={stale} />
+          <HbArrows program={program} witness={witness} showPo={showPo} host={bench} tick={step} />
         </div>
-        <HbArrows program={program} witness={witness} showPo={showPo} />
-        <CacheLanes program={program} witness={witness} snap={snap} done={done} />
         <Counterexample
           program={program}
           witness={witness}

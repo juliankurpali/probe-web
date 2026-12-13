@@ -1,19 +1,50 @@
 .ledger {
-  border: 1px dashed var(--graphite);
-  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem;
   background: var(--ledger);
+  min-height: 14rem;
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
 }
 
 .cell {
-  font-family: var(--font-code);
-  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.75rem 0.6rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
 }
 
 .cell[data-stale="true"] {
-  color: var(--ink);
-  outline: 2px dashed var(--stale);
+  outline: 3px dashed var(--stale);
+  outline-offset: 2px;
+}
+
+.key {
+  font-family: var(--font-code);
+  font-size: var(--step-16);
+  color: var(--graphite);
+}
+
+.num {
+  font-family: var(--font-code);
+  font-size: var(--step-32);
   font-weight: 700;
-  animation: stale 600ms var(--ease-move);
+  line-height: 1;
+}
+
+.stale {
+  font-size: var(--step-16);
+  font-weight: 700;
 }
 
 .mark {
@@ -24,17 +55,4 @@
   border: 2px solid var(--stale);
   border-radius: 50%;
   vertical-align: middle;
-}
-
-@keyframes stale {
-  from {
-    outline-width: 4px;
-  }
-  to {
-    outline-width: 2px;
-  }
-}
-
-html[data-motion="reduced"] .cell[data-stale="true"] {
-  animation: none;
 }

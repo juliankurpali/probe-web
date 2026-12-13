@@ -10,12 +10,17 @@ export function MemoryLedger({
 }) {
   return (
     <div className={styles.ledger} data-pane="m">
-      <p>Memory</p>
+      <p className={styles.title}>Memory</p>
       {Object.entries(memory).map(([k, v]) => (
         <div key={k} className={styles.cell} data-stale={stale.includes(k)}>
-          {stale.includes(k) ? <span className={styles.mark} aria-hidden="true" /> : null}
-          {k} = {v}
-          {stale.includes(k) ? ` (${stalePhrase(k)})` : ""}
+          <span className={styles.key}>{k}</span>
+          <span className={styles.num}>{v}</span>
+          {stale.includes(k) ? (
+            <span className={styles.stale}>
+              <span className={styles.mark} aria-hidden="true" />
+              {stalePhrase(k)}
+            </span>
+          ) : null}
         </div>
       ))}
     </div>

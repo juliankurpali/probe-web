@@ -88,7 +88,7 @@ test.describe("scene 1 path", () => {
     await page.getByRole("button", { name: "Visualize" }).click();
     await expect(page.getByRole("tab", { name: /Thread t1/ })).toBeVisible();
     await page.getByRole("tab", { name: /Memory/ }).click();
-    await expect(page.getByText(/count =/)).toBeVisible();
+    await expect(page.locator("[data-pane=m]")).toContainText("count");
     await axeOk(page);
   });
 

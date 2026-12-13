@@ -59,7 +59,7 @@ export function SceneRunner() {
 
       <div className={styles.layout}>
         <div>
-          <div className={styles.live} aria-live="polite">
+          <div className={`${styles.live} visually-hidden`} aria-live="polite">
             <p>{liveLabel}.</p>
           </div>
           {def && beat === "understand" ? <Understand scene={def} /> : null}

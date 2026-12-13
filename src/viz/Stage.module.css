@@ -1,18 +1,15 @@
 .stage {
-  border: 1px solid var(--graphite);
-  padding: 0.75rem;
-  min-height: 12rem;
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 12px 12px;
-  background-color: var(--paper);
+  position: relative;
+  border: 1px solid var(--ink);
+  padding: 0;
+  background: var(--paper);
 }
 
 .bench {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr minmax(6rem, 8rem);
-  gap: 0.5rem;
+  grid-template-columns: 1fr 1fr minmax(7rem, 9rem);
+  isolation: isolate;
 }
 
 .tabs {
@@ -20,6 +17,14 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   margin-bottom: 0.5rem;
+}
+
+.caption {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  font-size: var(--step-16);
+  color: var(--graphite);
+  border-top: 1px solid var(--graphite);
 }
 
 @media (max-width: 719px) {
